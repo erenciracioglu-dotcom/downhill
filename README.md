@@ -1,0 +1,60 @@
+# Downhill
+
+**[Play it in your browser](https://erenciracioglu-dotcom.github.io/downhill/)**
+
+![First-person view over the handlebars: a rider in a red jacket heads down a grassy ridge under an upside-down city](docs/cover.jpg)
+
+You are on a mountain bike, on a thin ridge, inside an endless lattice of cities. Houses hang from the ceiling, clouds drift over farmland far below, and the only way is down.
+
+- **Speed you can feel.** Crest a roll, the ground drops away and you are in the air for seconds. A good boost takes you past 200 km/h.
+- **Combos up to ×10.** Flips, drifts, close calls and perfect landings feed the multiplier, and the music builds with it, layer by layer.
+- **Pick a gate without stopping.** Three gates, three upgrades that last the run. One of them is always a mystery. It has been known to rain sheep.
+- **Crates in the workshop.** Spend the bells you collect on nine permanent parts. You find out what is inside when it opens.
+- **The light changes as you descend**, from midday to golden hour, dusk, a night city and dawn.
+- **The same mountain for everyone each day**, or roll a new one whenever you like.
+
+| | |
+|---|---|
+| ![Upside down in the middle of a backflip](docs/flip.jpg) | ![The three upgrade gates ahead on the trail](docs/gates.jpg) |
+| ![Golden hour under a chalk cliff](docs/golden.jpg) | ![The city lattice lit up at night](docs/night.jpg) |
+
+## Controls
+
+| | Keyboard | Gamepad |
+|---|---|---|
+| Steer | A D or ← → | left stick |
+| Small hop | tap Space | A |
+| Big jump | hold Space, release at the lip | A |
+| Perfect landing | tap Space just before touchdown | A |
+| Drift (brakes on straights) | S or ↓ | B or left trigger |
+| Adrenaline boost | Shift | X or right trigger |
+| Flip in the air | tap W or S | stick up or down |
+| 360 in the air | tap Q or E | bumpers |
+| Pause, music, language | Esc, M, L | |
+
+Rolling over a bump without pressing anything is always safe.
+
+## Offline
+
+`index.html` is the whole game: no server, install or internet needed. Download it and open it. All art is drawn in code and all sound is synthesised. Progress stays in your browser. The online page counts visits with [GoatCounter](https://www.goatcounter.com).
+
+It wants a proper graphics card. The game lowers its resolution by itself when the frame rate drops.
+
+## Build
+
+    npm install
+    npm run build
+
+- `src/path.js`: the trail, the ridge and the height of the ground
+- `src/terrain.js`, `src/city.js`, `src/sky.js`, `src/models.js`: the world and everything in it
+- `src/main.js`: riding, tricks, scoring, camera and the order of events
+- `src/data.js`: gates, crates, missions and the light of each level
+- `src/post.js`, `src/fx.js`: motion blur, bloom, speed lines and dust
+- `src/audio.js`: sound and the layered music
+- `src/ui.js`, `src/i18n.js`, `src/page.html`: menus, texts in both languages
+
+Uses [three.js](https://threejs.org) (MIT, see `THIRD_PARTY.md`).
+
+## Türkçe
+
+Sonsuz bir şehir kafesinin içinde, ince bir sırtın üstünde dağ bisikletiyle aşağı iniyorsun. Evler tavandan sarkıyor, bulutlar çok aşağıda. Tümsekten zıpla, takla at, virajda drift yap, kapılardan geçerek güç topla, çanlarla gizemli sandıkları aç. Oyun Türkçe ve İngilizce oynanır; dili menüden ya da L tuşuyla değiştirebilirsin.

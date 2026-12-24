@@ -1,0 +1,63 @@
+import * as THREE from 'three';
+import {L,W0,RF,ZO} from './path.js';
+export const U={ // paylaşılan uniform'lar
+ uSun:{value:new THREE.Vector3(-.42,.78,-.46).normalize()},uSunCol:{value:new THREE.Color(1,1,1)},uZen:{value:new THREE.Color()},uHor:{value:new THREE.Color()},
+ uHazeN:{value:new THREE.Color()},uHazeF:{value:new THREE.Color()},uAmbU:{value:new THREE.Color()},uAmbD:{value:new THREE.Color()},uNight:{value:0},uTime:{value:0},
+ uNoise:{value:null},uShadow:{value:null},uShMat:{value:new THREE.Matrix4()},uShOn:{value:1},uEye:{value:new THREE.Vector3()},uGround:{value:2500},uHazeK:{value:1/3700},uVis:{value:1}};
+export const COMMON=/*glsl*/`
+precision highp float;precision highp sampler2D;
+uniform vec3 uSun,uSunCol,uZen,uHor,uHazeN,uHazeF,uAmbU,uAmbD,uEye;uniform float uNight,uTime,uShOn,uHazeK,uVis;uniform sampler2D uNoise,uShadow;uniform mat4 uShMat;
+float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 haze(vec3 c,vec3 wp){vec3 d=wp-uEye;float l=length(d);float t=exp(-l*uHazeK)*(1.-.85*smoothstep(3300.,5000.,l));float f=smoothstep(200.,3600.,l);vec3 h=mix(uHazeN,uHazeF,f);
+ float s=pow(max(dot(d/max(l,1e-3),uSun),0.),6.);h+=uSunCol*s*.035;return mix(h,c,t);}
+float shadowAt(vec3 wp,float bias){vec4 q=uShMat*vec4(wp,1.);vec3 p=q.xyz*.5+.5;if(uShOn<.5||p.x<.01||p.y<.01||p.x>.99||p.y>.99||p.z>1.)return 1.;
+ float s=0.;vec2 px=vec2(1./2048.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){s+=step(p.z-bias,texture2D(uShadow,p.xy+vec2(float(i),float(j))*px*1.1).r);}
+ vec2 e=smoothstep(vec2(.5),vec2(.42),abs(p.xy-.5));return mix(1.,s/9.,e.x*e.y);}
+vec3 sky(vec3 d){float t=clamp(d.y,0.,1.);return mix(uHor,uZen,pow(t,.55));}
+vec3 light(vec3 alb,vec3 n,vec3 v,float rough,float vis,float ao){
+ float nl=max(dot(n,uSun),0.);vec3 amb=mix(uAmbD,uAmbU,n.y*.5+.5)*ao;
+ vec3 h=normalize(uSun+v);float nh=max(dot(n,h),0.),nv=max(dot(n,v),0.);float a=rough*rough;float d=a*a/(3.14159*pow(nh*nh*(a*a-1.)+1.,2.)+1e-4);
+ float fr=.04+.96*pow(1.-max(dot(h,v),0.),5.);float spec=min(d*fr*.25/(max(nl,nv)*.6+.4),6.);
+ vec3 rr=reflect(-v,n);vec3 refl=mix(uAmbD*.6,sky(rr),smoothstep(-.25,.25,rr.y))*(.04+.6*pow(1.-nv,4.))*(1.-rough)*ao;
+ return alb*(amb+uSunCol*nl*vis)+uSunCol*spec*nl*vis+refl;}
+`;
+// kafes gölgesi: köşe başına kısa ışın yürüyüşü
+export const LATTICE=/*glsl*/`
+float lat(vec3 p){const float L=${L.toFixed(1)},w=${W0.toFixed(1)},r=${RF.toFixed(1)};p.z-=${ZO.toFixed(1)};vec3 q=abs(mod(p+L*.5,L)-L*.5);
+ float a=max(q.y,q.z)-w,b=max(q.x,q.z)-w,c=max(q.x,q.y)-w;
+ float m=min(a,min(b,c));
+ vec2 u=max(vec2(r-a,r-b),0.);float ab=max(r,min(a,b))-length(u);u=max(vec2(r-b,r-c),0.);float bc=max(r,min(b,c))-length(u);u=max(vec2(r-a,r-c),0.);float ac=max(r,min(a,c))-length(u);
+ return min(m,min(ab,min(bc,ac)))-14.;}
+float latShadow(vec3 p,vec3 s){float t=25.,r=1.;for(int i=0;i<14;i++){float d=lat(p+s*t);r=min(r,.5+7.*d/t);t+=clamp(d,12.,140.);if(r<0.||t>620.)break;}r=clamp(r,0.,1.);return .17+.83*r*r*(3.-2.*r);}
+`;
+export function mat(vs,fs,extra={},opt={}){return new THREE.ShaderMaterial({uniforms:{...U,...extra},vertexShader:COMMON+LATTICE+vs,fragmentShader:COMMON+fs,...opt});}
+// ortak "katı" malzeme: köşe rengi + pürüzlülük
+export function solidMat({moving=false,world=true,wind=0,extra={},fur=0,opt={},vfx='',shOnly=false,glow=0}={}){return mat(/*glsl*/`
+attribute vec4 aCol;varying vec3 vN,vW,vL;varying vec4 vC;varying float vS;
+#ifdef USE_INSTANCING
+attribute vec4 aInst;
+#endif
+void main(){vec3 p=position,n=normal;vec4 inst=vec4(0.);
+#ifdef USE_INSTANCING
+ mat4 m=modelMatrix*instanceMatrix;inst=aInst;
+#else
+ mat4 m=modelMatrix;
+#endif
+ vC=aCol;vL=p;${vfx}
+ vec4 w=m*vec4(p,1.);
+ ${wind?`{float k=${wind.toFixed(3)}*max(p.y,0.);w.x+=sin(uTime*1.7+w.x*.3+w.z*.23)*k;w.z+=cos(uTime*1.3+w.x*.21)*k*.6;}`:''}
+ vW=w.xyz;vN=normalize(mat3(m)*n);vS=${world?'latShadow(w.xyz+vec3(0.,4.,0.),uSun)':'uVis'};gl_Position=projectionMatrix*viewMatrix*w;}`,/*glsl*/`
+varying vec3 vN,vW,vL;varying vec4 vC;varying float vS;
+void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 v=normalize(${world?'uEye':'cameraPosition'}-vW);vec3 a=vC.rgb*.58;float r=vC.a;
+ ${fur?`float g=texture2D(uNoise,vL.xz*1.7+vL.y*1.3).b;float g2=texture2D(uNoise,vL.xy*.8+vL.z).g;a*=.72+.5*g*g2+.12;n=normalize(n+(vec3(g,g2,g*g2)-.4)*.45);`:''}
+ float vis=vS${world?'*shadowAt(vW+n*.04,.0012)':''};
+ vec3 c=light(a,n,v,r,vis,.75+.25*n.y);${glow?`c+=a*${glow.toFixed(2)};`:''}
+ ${world?'c=haze(c,vW);':''}gl_FragColor=vec4(c,${moving?'0.':'1.'});}`,extra,{side:THREE.DoubleSide,...opt});}
+export const depthMat=new THREE.ShaderMaterial({vertexShader:`void main(){
+#ifdef USE_INSTANCING
+ gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+#else
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#endif
+}`,fragmentShader:`void main(){gl_FragColor=vec4(1.);}`,side:THREE.DoubleSide,colorWrite:false});

@@ -1,0 +1,90 @@
+import {clamp,lerp,sstep,rng,noise} from './util.js';
+export const L=1100,W0=75,RF=190;                 // lattice period, beam half width, arch radius
+export const LEN=30000;
+export const P0=1.70,X0=-.2*L,ZO=(P0-1)*L;
+export const SEG=2;                                // samples per metre
+const GATE0=620,GATED=860;
+export const gateS=i=>GATE0+i*GATED;
+export class Path{
+ constructor(seed){
+  this.seed=seed;const r=rng(seed),n=LEN*SEG+400;this.n=n;
+  const F=()=>new Float32Array(n);
+  this.X=new Float64Array(n);this.Y=new Float64Array(n);this.DX=F();this.K=F();this.W=F();this.WL=F();this.WR=F();this.wl=F();this.wr=F();this.kick=F();this.dip=F();this.C=F();this.kf=F();
+  const o=Array.from({length:12},()=>r()*200),p1=r()*6.28,p2=r()*6.28,p3=r()*6.28;
+  this.o=o;this.features=[];this.obs=[];this.bells=[];
+  const gz=s=>{const i=Math.round((s-GATE0)/GATED);if(i<0)return 0;return 1-sstep(38,75,Math.abs(s-gateS(i)));}; // gate zone
+  this.gz=gz;
+  let y=null;
+  for(let i=0;i<n;i++){const s=i/SEG,g=gz(s),st=sstep(20,220,s);
+   const e=(.25+.95*sstep(.3,.7,noise(s/230+o[0],3)))*(1-g)*(.45+.55*st);
+   this.X[i]=X0+42*Math.sin(s/95+p1+1.1*noise(s/260+o[1],7))+10*e*Math.sin(s/30+p2+1.1*noise(s/170+o[2],9))+(1-st)*-10;
+   const p=s/L+P0,ref=L*(1.575-p)/2;if(y===null)y=ref;
+   if(i===0)this.fz=.55;this.fz+=1/SEG/(150+130*noise(s/400+o[3],1));if(this.fz>=1)this.fz-=1;const fz=this.fz,saw=fz<.07?lerp(.33,.72,sstep(0,.07,fz)):lerp(.72,.33,(fz-.07)/.93);const sl=-lerp(saw,.5,g*.75)-.045*(noise(s/42+o[3],1)-.5);y+=sl/SEG;y+=(ref-y)*.002;this.Y[i]=y;
+   const wm=10*(1-sstep(350,800,s));this.WL[i]=lerp(wm+5+25*Math.pow(noise(s/130+o[4],2),1.6)*(1-.4*sstep(2500,9000,s)),17,g);
+   this.WR[i]=lerp(wm+5+25*Math.pow(noise(s/120+o[5],4),1.6)*(1-.4*sstep(2500,9000,s)),17,g);
+   const a=sstep(.62,.7,noise(s/150+o[6],5))*(1-g)*sstep(180,260,s),b=sstep(.62,.7,noise(s/150+o[7],6))*(1-g)*sstep(180,260,s);
+   this.wl[i]=a>=b?a:0;this.wr[i]=b>a?b:0;
+  }
+  // iki duvar arasındaki ani geçişleri yumuşat
+  for(const w of[this.wl,this.wr]){for(let k=0;k<2;k++){let a=0;for(let i=0;i<n;i++){a+=(w[i]-a)*.09;w[i]=a;}for(let i=n-1;i>=0;i--){a+=(w[i]-a)*.09;w[i]=a;}}}
+  for(let i=1;i<n-1;i++){this.DX[i]=(this.X[i+1]-this.X[i-1])*SEG/2;}this.DX[0]=this.DX[1];this.DX[n-1]=this.DX[n-2];
+  for(let i=1;i<n-1;i++){const c=1/Math.sqrt(1+this.DX[i]**2);this.C[i]=c;this.K[i]=(this.DX[i+1]-this.DX[i-1])*SEG/2*c*c*c;}this.C[0]=this.C[1];this.C[n-1]=this.C[n-2];
+  for(let i=0;i<n;i++){const s=i/SEG;this.W[i]=.42+.38*noise(s/40+o[8],8)+1.05*sstep(.008,.024,Math.abs(this.K[i]))+1.1*sstep(.62,.78,noise(s/90+o[9],8))+gz(s)*.8;}
+  this.layout(r,gz);
+ }
+ at(A,s){const f=clamp(s*SEG,0,this.n-2),i=f|0;return A[i]+(A[i+1]-A[i])*(f-i);}
+ layout(r,gz){
+  let s=85,last='';const pick=(a)=>a[Math.floor(r()*a.length)];
+  while(s<LEN-300){
+   if(gz(s)>0||gz(s+45)>0){ // kapı alanı: temiz
+    s+=20;continue;}
+   const dif=clamp(s/6000);
+   let pool=['kick','kick','roll','sheep','rocks','bellrun','hikers','bellrun'];if(s>450)pool.push('drop','logs','kick','sheep');if(s>1300)pool.push('canyon','canyon','rocks','logs','drop');
+   if(s<100)pool=['bellrun'];else if(s<200)pool=['kick'];else if(s<300)pool=['sheep'];
+   let t=pick(pool);if(t===last)t=pick(pool);last=t;
+   if(t==='kick'||t==='canyon'||t==='drop'||t==='roll'){let b=s,bk=9;for(let q=s;q<s+45;q+=3){let k=0;for(let u=-10;u<=22;u+=4)k=Math.max(k,Math.abs(this.at(this.K,q+u)));if(k<bk&&gz(q+40)===0){bk=k;b=q;}}s=b;}
+   this['f_'+t](s,r,dif);this.features.push({t,s});
+   s+=({kick:62,roll:58,sheep:48,rocks:46,bellrun:34,hikers:26,drop:66,logs:44,canyon:92})[t]+r()*lerp(38,16,dif);
+  }
+  this.obs.sort((a,b)=>a.s-b.s);this.bells.sort((a,b)=>a.s-b.s);
+ }
+ _add(A,s0,s1,f){for(let i=Math.max(0,Math.floor(s0*SEG));i<=s1*SEG&&i<this.n;i++)A[i]+=f(i/SEG);}
+ f_kick(s,r,dif){const h=1.15+r()*.7+dif*.5,l=7.5;this._add(this.kick,s-l,s,q=>{const t=(q-(s-l))/l;return h*t*t*(1.55-.55*t);});this._add(this.kf,s-l-1,s+1,()=>1);
+  for(let i=0;i<5;i++){const q=s+4+i*4.2;this.bell(q,0,h+1.0+Math.sin((i+.6)/5*Math.PI)*1.5);}
+  r();r();r();}
+ f_roll(s,r){const n=3+Math.floor(r()*3);this._add(this.kick,s,s+n*10,q=>.42*(1-Math.cos((q-s)/10*Math.PI*2)));for(let i=0;i<n;i++)this.bell(s+5+i*10,0,1.3);}
+ f_drop(s,r,dif){const h=1.8+r()*1.6+dif;for(let i=Math.floor(s*SEG);i<(s+110)*SEG&&i<this.n;i++){const q=i/SEG;this.Y[i]-=h*sstep(s,s+.9,q)*(1-sstep(s+28,s+108,q));}for(let i=0;i<3;i++)this.bell(s+4+i*4,0,1.4+.3*i-i*i*.25);}
+ f_canyon(s,r,dif){const g=14+r()*5+dif*7,h=1.5;this.f_kick(s,()=>.99,0);this.obs=this.obs.filter(o=>o.s<s-2||o.s>s+40);
+  this._add(this.dip,s+.5,s+g+.5,q=>sstep(s+.4,s+2,q)*(1-sstep(s+g-1.6,s+g,q)));this.canyons=(this.canyons||[]);this.canyons.push({s,g});}
+ f_sheep(s,r,dif){const n=5+Math.floor(r()*6+dif*4),gap=(r()-.5)*2.4,dir=r()<.5?1:-1;let k=0;for(let i=0;i<n*3&&k<n;i++){const d=(r()-.5)*26;if(Math.abs(d-gap)<1.5-dif*.3)continue;this.obs.push({t:'sheep',s:s+r()*5+d*.25*dir,d,r:.55,h:1.0,ph:r()*6,dir});k++;}
+  this.obs.push({t:'sheep',s:s+r()*3,d:gap+1.75,r:.55,h:1,ph:r()*6,dir});this.obs.push({t:'sheep',s:s+r()*3,d:gap-1.75,r:.55,h:1,ph:r()*6,dir});this.bell(s-2,gap,1);this.bell(s+4,gap,1);}
+ f_rocks(s,r,dif){const n=2+Math.floor(r()*2+dif*2);let d=(r()<.5?-1:1);for(let i=0;i<n;i++){this.obs.push({t:'rock',s:s+i*lerp(13,10,dif),d:d*(.55+r()*.5),r:.6+r()*.25,h:.8+r()*.4});this.bell(s+i*lerp(13,10,dif),-d*1.0,1);d=-d;}}
+ f_logs(s,r){this.obs.push({t:'log',s,d:0,r:.32,h:.55,wide:3.4});this.bell(s,0,2);if(r()<.5)this.obs.push({t:'log',s:s+20,d:0,r:.32,h:.55,wide:3.4});}
+ f_hikers(s,r){const side=r()<.5?-1:1,n=1+Math.floor(r()*3);for(let i=0;i<n;i++)this.obs.push({t:'hiker',s:s+i*1.6,d:side*(1.9+r()*1.4+i*.3),r:.3,h:1.7,ph:r()*6,v:Math.floor(r()*3)});}
+ f_bellrun(s,r){const a=(r()-.5)*1.6,n=6;for(let i=0;i<n;i++)this.bell(s+i*3.2,a*Math.sin(i/n*Math.PI),.95);}
+ bell(s,d,h){this.bells.push({s,d,h});}
+ // ---- yükseklik fonksiyonu
+ H(s,x){
+  const f=clamp(s*SEG,0,this.n-2),i=f|0,t=f-i,g=A=>A[i]+(A[i+1]-A[i])*t;
+  const c=g(this.C),d=(x-g(this.X))*c,ad=d<0?-d:d,w=g(this.W);
+  let y=g(this.Y);
+  if(ad<14){
+   y-=.16*(1-sstep(w*.55,w+.55,ad));
+   const bk=clamp(g(this.K)*15,-.4,.4);if(bk!==0){const e=clamp(d,-w-.9,w+.9);y+=-bk*e*(1-sstep(w+1.1,w+3.4,ad));}
+   const kk=g(this.kick);if(kk!==0){const w2=Math.max(w,1.7);y+=kk*(1-sstep(w2,w2+.9,ad));}}
+  const kf=g(this.kf);const u=sstep(w+.3,w+4.5,ad);
+  if(u>0)y+=u*(1-kf*.7)*((noise(x/8.5,s/8.5)-.5)*1.1+(ad<60?(noise(x/2.3+40,s/2.3)-.5)*.3:0));
+  const L_=d<0,W=g(L_?this.WL:this.WR),wa=g(L_?this.wl:this.wr);
+  let WW=W;
+  if(wa>.001){const dw=w+2.6+noise(s/5+(L_?9:60),2)*2.2+noise(s/1.7,L_?4:7)*.7;const wh=wa*(13+11*noise(s/38,L_?3:8));y+=wh*(.18*sstep(dw-1.2,dw,ad)+.82*sstep(dw,dw+3.2+noise(s/3,9)*1.5,ad));WW=lerp(W,Math.max(W,dw+13),wa);}
+  y-=.0085*Math.min(ad,WW)**2;
+  const q=ad-WW;
+  if(q>0){const k=1.05+.75*noise(s/55+(L_?31:77),2.5);y-=k*(Math.sqrt(q*q+30)-5.477);
+   const cl=sstep(.45,.6,noise(s/70+(L_?11:150),6.5));y-=cl*(10+16*noise(s/33,1))*sstep(1.5+2.5*noise(s/6,3),5+2.5*noise(s/6,3),q);
+   y+=(noise(x/27+5,s/27)-.5)*24*sstep(5,45,q)+(noise(x/95+9,s/95)-.5)*110*sstep(25,190,q);
+  }
+  const dp=g(this.dip);if(dp>0)y-=dp*(34+8*noise(x/4,s/4));
+  return y;}
+ trailY(s){return this.H(s,this.at(this.X,s));}
+ lineY(s){return this.at(this.Y,s);}
+}
