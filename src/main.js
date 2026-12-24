@@ -20,7 +20,7 @@ R.autoClear=false;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.info.autoReset
 const store={get(k,d){try{const v=localStorage.getItem('downhill.'+k);return v===null?d:JSON.parse(v);}catch{return d;}},set(k,v){try{localStorage.setItem('downhill.'+k,JSON.stringify(v));}catch{}}};
 const save=Object.assign({best:0,bestS:0,bells:0,shop:0,runs:0,miss:[0,1,2],prog:{},music:true,fast:0,known:{}},store.get('save',{}));
 const persist=()=>store.set('save',save);
-setLang(Q.get('lang')||save.lang||((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en'));
+setLang(Q.get('lang')||save.lang||'en');
 const ui=new UI();const snd=new Audio();snd.music=save.music;
 const nextFrame=()=>new Promise(r=>setTimeout(r,0));
 
