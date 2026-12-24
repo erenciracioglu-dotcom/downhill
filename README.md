@@ -15,8 +15,9 @@ You are on a mountain bike, on a thin ridge, inside an endless lattice of cities
 
 | | |
 |---|---|
-| ![Upside down in the middle of a backflip](docs/flip.jpg) | ![The three upgrade gates ahead on the trail](docs/gates.jpg) |
-| ![Golden hour under a chalk cliff](docs/golden.jpg) | ![The city lattice lit up at night](docs/night.jpg) |
+| ![Sun shafts falling through the lattice, clouds and farmland far below](docs/light.jpg) | ![The three upgrade gates ahead on the trail](docs/gates.jpg) |
+| ![Golden hour under the hanging city](docs/golden.jpg) | ![Dusk, lights coming on in the ceiling](docs/dusk.jpg) |
+| ![Upside down in the middle of a backflip](docs/flip.jpg) | ![The city lattice lit up at night](docs/night.jpg) |
 
 ## Controls
 
@@ -49,7 +50,7 @@ It wants a proper graphics card. The game lowers its resolution by itself when t
 - `src/terrain.js`, `src/city.js`, `src/sky.js`, `src/models.js`: the world and everything in it
 - `src/main.js`: riding, tricks, scoring, camera and the order of events
 - `src/data.js`: gates, crates, missions and the light of each level
-- `src/post.js`, `src/fx.js`: motion blur, bloom, speed lines and dust
+- `src/post.js`, `src/fx.js`: sun shafts and mist, clouds, motion blur, birds and dust
 - `src/audio.js`: sound and the layered music
 - `src/ui.js`, `src/i18n.js`, `src/page.html`: menus, texts in both languages
 

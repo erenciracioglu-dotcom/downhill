@@ -6,7 +6,7 @@ import {Terrain} from './terrain.js';
 import {City} from './city.js';
 import {makeSky} from './sky.js';
 import {Post} from './post.js';
-import {Dust} from './fx.js';
+import {Dust,Birds,motes} from './fx.js';
 import {Audio} from './audio.js';
 import * as M from './models.js';
 import {UI} from './ui.js';
@@ -83,12 +83,12 @@ async function boot(){
  me=new THREE.Group();const ms=new THREE.Mesh(riv.mesh.children[0].geometry,mov);ms.layers.set(1);me.add(ms);for(const z of[-.62,.56]){const w=new THREE.Mesh(wg,mov);w.position.set(0,.36,z);w.layers.set(1);me.add(w);}scene.add(me);
  gateG=M.gateGeo();for(let i=0;i<3;i++)gates.push(makeGate(sol));recordGate=makeGate(sol);
  cockScene=new THREE.Scene();ccam=new THREE.PerspectiveCamera(74,1,.03,8);ck=M.cockpit();holder=new THREE.Group();holder.add(ck.root);cockScene.add(holder);
- dust=new Dust(scene);post=new Post(R);
+ dust=new Dust(scene);birds=new Birds(scene);mote=motes(scene);post=new Post(R);post.sky=sky;
  shRT=new THREE.WebGLRenderTarget(2048,2048,{depthTexture:new THREE.DepthTexture(2048,2048,THREE.UnsignedIntType)});shRT.depthTexture.minFilter=shRT.depthTexture.magFilter=THREE.NearestFilter;U.uShadow.value=shRT.depthTexture;shCam=new THREE.OrthographicCamera(-46,46,46,-46,1,340);shCam.layers.set(1);
  ui.load(.78,'Patika açılıyor');await nextFrame();resetRun();terr.loadAll(P.s);applyTheme(0,1);
- ui.load(.94,'Işıklar ayarlanıyor');await nextFrame();resize();G.mode='menu';frameOnce(0.001);await nextFrame();
+ ui.load(.94,'Işıklar ayarlanıyor');await nextFrame();resize();G.mode='menu';for(const k in INST)INST[k].count=1;R.compile(scene,cam);frameOnce(0.001);G.nextGate=0;await nextFrame();
  ui.load(1,'');ui.menu(save);last=performance.now();if(!Q.has('manual'))requestAnimationFrame(loop);window.__ready=true;if(Q.has('bench'))bench();}
-let me,holder,last=0;
+let me,holder,birds,mote,last=0;
 
 // ---------- tema (yukarıdan aşağı değişen ışık)
 const tmp={};
@@ -272,7 +272,7 @@ function camera(dt,t){
  cam.position.set(P.x-Math.sin(P.lean)*-.35,P.y+ey+N(T*1.3,7)*rgh*.016,-P.s);
  if(G.tumble>0){const q=1-G.tumble/G.tumble0;const e=1-(1-q)*(1-q);rx+=P.tr*e*(G.helm<0?7.5:6.28);rz+=P.tr*e*2.2*Math.sin(q*3.14);cam.position.y+=Math.sin(q*3.14)*1.4-(G.helm<0?e*.9:0);const h=pa.H(P.s,P.x)+.4;if(cam.position.y<h&&P.y>h-3)cam.position.y=h;}
  cam.quaternion.setFromEuler(e4.set(rx,ry-P.spin,rz));if(P.flip)cam.quaternion.multiply(q4.setFromAxisAngle(v4.set(1,0,0),P.flip));
- const asp=cam.aspect;const base=asp<1?92:asp<1.4?84:78;const fv=base+12*k*k+15*P.boost-P.charge*3;P.fov=lerp(P.fov||fv,fv,Math.min(1,dt*6));cam.fov=P.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ const asp=cam.aspect;const base=asp<1?94:asp<1.4?87:81;const fv=base+12*k*k+15*P.boost-P.charge*3;P.fov=lerp(P.fov||fv,fv,Math.min(1,dt*6));cam.fov=P.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
  // kokpit
  holder.quaternion.copy(cam.quaternion);ccam.quaternion.copy(cam.quaternion);ccam.updateMatrixWorld();
  const c=ck;const up=asp<1?.06:0;c.root.position.set(N(T*.5,13)*.004*rgh-P.lean*.03,-.415+up+.02-P.bob*.30+P.charge*.05+N(T*1.1,17)*.007*rgh+(P.air?-.03:0),-.66-P.boost*.02);c.root.rotation.set(.13-P.bob*.35+(P.air?.10:0),0,-P.lean*.22+N(T,21)*.006*rgh);
@@ -304,7 +304,7 @@ function step(rdt){
  if(G.mode==='over'){G.overT+=dt;}
  G.hurt=Math.max(0,G.hurt-dt*1.5);G.flash=Math.max(0,G.flash-dt*2.2);
  place(G.t,d);if(G.mode!=='over'&&G.mode!=='pause'){camera(d,G.t);}
- dust.update(d,cam.position);
+ dust.update(d,cam.position);birds.update(G.t,cam.position,P.s,path);mote.material.uniforms.uAmt.value=1.15-.75*clamp((P.v-14)/30);
  const lv=G.mode==='run'?Math.min(6,[0,1,2,3,4,4,5,5,6,6,6][G.mult]+(P.boost>.5?1:0)+(G.mult===1&&P.s>200?1:0)):0;
  snd.ride({v:P.v,air:P.air,dirt:P.onT,drift:P.drift>0,boost:P.boosting,dt:d||.004,pedal:inp.up,level:lv,active:G.mode==='run'&&G.tumble<=0,muffle:G.mode==='over'||G.mode==='pause'||G.tumble>0});
  if(P.boosting){G.hb=(G.hb||0)-dt;if(G.hb<0){snd.heart();G.hb=.46;}}

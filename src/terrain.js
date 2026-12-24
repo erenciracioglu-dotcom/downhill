@@ -25,7 +25,7 @@ void main(){vec3 n=normalize(vN);vec3 v=normalize(uEye-vW);float dist=length(uEy
  // toprak rengi
  vec3 dc=mix(vec3(.135,.072,.038),vec3(.38,.215,.122),n2.r*.5+n3.g*.5);dc=mix(dc,vec3(.44,.305,.205),smoothstep(.5,.85,n1.r)*.55);
  float rut=smoothstep(.32,.05,abs(ad-w*.38));dc*=1.-.22*rut;dc*=.66+.62*n3.b*mix(.7,1.,near);dc*=.80+.36*texture2D(uNoise,p*vec2(1.9,1.9)).g;
- float st=smoothstep(.20,.12,texture2D(uNoise,p*.33).a)*smoothstep(.45,.6,n2.r);dc=mix(dc,vec3(.36,.29,.22)*(.6+.7*n3.r),st*.85*near);
+ float sr=.03+.15*n3.r*n3.r*n2.g*2.;float st=smoothstep(sr+.03,sr,texture2D(uNoise,p*.33+n2.rg*.02).a)*smoothstep(.40,.62,n2.r)*step(.35,h21(floor(p*2.6)));dc=mix(dc,vec3(.30,.235,.17)*(.5+.8*n3.r),st*.75*near);
  vec3 bn=vec3(n3.g-.5,0.,n3.r-.5)*(.9*near)+vec3(n2.g-.5,0.,n2.r-.5)*.5;
  // kaya
  float ny=n.y;vec3 tw=abs(n);tw/=(tw.x+tw.y+tw.z);

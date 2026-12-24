@@ -9,11 +9,13 @@ precision highp float;precision highp sampler2D;
 uniform vec3 uSun,uSunCol,uZen,uHor,uHazeN,uHazeF,uAmbU,uAmbD,uEye;uniform float uNight,uTime,uShOn,uHazeK,uVis;uniform sampler2D uNoise,uShadow;uniform mat4 uShMat;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-vec3 haze(vec3 c,vec3 wp){vec3 d=wp-uEye;float l=length(d);float t=exp(-l*uHazeK)*(1.-.85*smoothstep(3300.,5000.,l));float f=smoothstep(200.,3600.,l);vec3 h=mix(uHazeN,uHazeF,f);
+vec3 haze(vec3 c,vec3 wp){vec3 d=wp-uEye;float l=length(d);float t=exp(-l*uHazeK);float f=smoothstep(200.,3600.,l);vec3 h=mix(uHazeN,uHazeF,f);
  float s=pow(max(dot(d/max(l,1e-3),uSun),0.),6.);h+=uSunCol*s*.035;return mix(h,c,t);}
+#ifdef FS
 float shadowAt(vec3 wp,float bias){vec4 q=uShMat*vec4(wp,1.);vec3 p=q.xyz*.5+.5;if(uShOn<.5||p.x<.01||p.y<.01||p.x>.99||p.y>.99||p.z>1.)return 1.;
- float s=0.;vec2 px=vec2(1./2048.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){s+=step(p.z-bias,texture2D(uShadow,p.xy+vec2(float(i),float(j))*px*1.1).r);}
+ float s=0.;float an=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<9;i++){float r=sqrt((float(i)+.5)/9.)*(2.1/2048.);float q=an+float(i)*2.39996;s+=step(p.z-bias,textureLod(uShadow,p.xy+vec2(cos(q),sin(q))*r,0.).r);}
  vec2 e=smoothstep(vec2(.5),vec2(.42),abs(p.xy-.5));return mix(1.,s/9.,e.x*e.y);}
+#endif
 vec3 sky(vec3 d){float t=clamp(d.y,0.,1.);return mix(uHor,uZen,pow(t,.55));}
 vec3 light(vec3 alb,vec3 n,vec3 v,float rough,float vis,float ao){
  float nl=max(dot(n,uSun),0.);vec3 amb=mix(uAmbD,uAmbU,n.y*.5+.5)*ao;
@@ -28,10 +30,10 @@ float lat(vec3 p){const float L=${L.toFixed(1)},w=${W0.toFixed(1)},r=${RF.toFixe
  float a=max(q.y,q.z)-w,b=max(q.x,q.z)-w,c=max(q.x,q.y)-w;
  float m=min(a,min(b,c));
  vec2 u=max(vec2(r-a,r-b),0.);float ab=max(r,min(a,b))-length(u);u=max(vec2(r-b,r-c),0.);float bc=max(r,min(b,c))-length(u);u=max(vec2(r-a,r-c),0.);float ac=max(r,min(a,c))-length(u);
- return min(m,min(ab,min(bc,ac)))-14.;}
+ return min(m,min(ab,min(bc,ac)))-11.;}
 float latShadow(vec3 p,vec3 s){float t=25.,r=1.;for(int i=0;i<14;i++){float d=lat(p+s*t);r=min(r,.5+7.*d/t);t+=clamp(d,12.,140.);if(r<0.||t>620.)break;}r=clamp(r,0.,1.);return .17+.83*r*r*(3.-2.*r);}
 `;
-export function mat(vs,fs,extra={},opt={}){return new THREE.ShaderMaterial({uniforms:{...U,...extra},vertexShader:COMMON+LATTICE+vs,fragmentShader:COMMON+fs,...opt});}
+export function mat(vs,fs,extra={},opt={}){return new THREE.ShaderMaterial({uniforms:{...U,...extra},vertexShader:COMMON+LATTICE+vs,fragmentShader:'#define FS\n'+COMMON+fs,...opt});}
 // ortak "katı" malzeme: köşe rengi + pürüzlülük
 export function solidMat({moving=false,world=true,wind=0,extra={},fur=0,opt={},vfx='',shOnly=false,glow=0}={}){return mat(/*glsl*/`
 attribute vec4 aCol;varying vec3 vN,vW,vL;varying vec4 vC;varying float vS;

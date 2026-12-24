@@ -1,7 +1,7 @@
 import {clamp,lerp,sstep,rng,noise} from './util.js';
-export const L=1100,W0=75,RF=190;                 // lattice period, beam half width, arch radius
+export const L=1200,W0=50,RF=135;                 // lattice period, beam half width, arch radius
 export const LEN=30000;
-export const P0=1.70,X0=-.2*L,ZO=(P0-1)*L;
+export const P0=1.70,X0=-.25*L,ZO=(P0-1)*L;
 export const SEG=2;                                // samples per metre
 const GATE0=620,GATED=860;
 export const gateS=i=>GATE0+i*GATED;
@@ -18,10 +18,10 @@ export class Path{
   for(let i=0;i<n;i++){const s=i/SEG,g=gz(s),st=sstep(20,220,s);
    const e=(.25+.95*sstep(.3,.7,noise(s/230+o[0],3)))*(1-g)*(.45+.55*st);
    this.X[i]=X0+42*Math.sin(s/95+p1+1.1*noise(s/260+o[1],7))+10*e*Math.sin(s/30+p2+1.1*noise(s/170+o[2],9))+(1-st)*-10;
-   const p=s/L+P0,ref=L*(1.575-p)/2;if(y===null)y=ref;
+   const p=s/L+P0,ref=L*(1.705-p)/2;if(y===null)y=ref;
    if(i===0)this.fz=.55;this.fz+=1/SEG/(150+130*noise(s/400+o[3],1));if(this.fz>=1)this.fz-=1;const fz=this.fz,saw=fz<.07?lerp(.33,.72,sstep(0,.07,fz)):lerp(.72,.33,(fz-.07)/.93);const sl=-lerp(saw,.5,g*.75)-.045*(noise(s/42+o[3],1)-.5);y+=sl/SEG;y+=(ref-y)*.002;this.Y[i]=y;
-   const wm=10*(1-sstep(350,800,s));this.WL[i]=lerp(wm+5+25*Math.pow(noise(s/130+o[4],2),1.6)*(1-.4*sstep(2500,9000,s)),17,g);
-   this.WR[i]=lerp(wm+5+25*Math.pow(noise(s/120+o[5],4),1.6)*(1-.4*sstep(2500,9000,s)),17,g);
+   const wm=10*(1-sstep(350,800,s));this.WL[i]=lerp(wm+5+16*Math.pow(noise(s/130+o[4],2),1.5)*(1-.4*sstep(2500,9000,s)),17,g);
+   this.WR[i]=lerp(wm+5+16*Math.pow(noise(s/120+o[5],4),1.5)*(1-.4*sstep(2500,9000,s)),17,g);
    const a=sstep(.62,.7,noise(s/150+o[6],5))*(1-g)*sstep(180,260,s),b=sstep(.62,.7,noise(s/150+o[7],6))*(1-g)*sstep(180,260,s);
    this.wl[i]=a>=b?a:0;this.wr[i]=b>a?b:0;
   }
@@ -77,7 +77,7 @@ export class Path{
   const L_=d<0,W=g(L_?this.WL:this.WR),wa=g(L_?this.wl:this.wr);
   let WW=W;
   if(wa>.001){const dw=w+2.6+noise(s/5+(L_?9:60),2)*2.2+noise(s/1.7,L_?4:7)*.7;const wh=wa*(13+11*noise(s/38,L_?3:8));y+=wh*(.18*sstep(dw-1.2,dw,ad)+.82*sstep(dw,dw+3.2+noise(s/3,9)*1.5,ad));WW=lerp(W,Math.max(W,dw+13),wa);}
-  y-=.0085*Math.min(ad,WW)**2;
+  y-=.0105*Math.min(ad,WW)**2;
   const q=ad-WW;
   if(q>0){const k=1.05+.75*noise(s/55+(L_?31:77),2.5);y-=k*(Math.sqrt(q*q+30)-5.477);
    const cl=sstep(.45,.6,noise(s/70+(L_?11:150),6.5));y-=cl*(10+16*noise(s/33,1))*sstep(1.5+2.5*noise(s/6,3),5+2.5*noise(s/6,3),q);

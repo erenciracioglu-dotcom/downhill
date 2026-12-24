@@ -23,25 +23,28 @@ function nodeGeo(seed,lod){
  const spire=(c,X,Y,Z,a,h0,h1,id,t,k=4)=>{const tip=add(c,Y,h1);for(let i=0;i<k;i++){const q=(i/k)*6.2832+.785,w=((i+1)/k)*6.2832+.785,s=a*1.414;const p=add(add(add(c,X,Math.cos(q)*s),Z,Math.sin(q)*s),Y,h0),p2=add(add(add(c,X,Math.cos(w)*s),Z,Math.sin(w)*s),Y,h0);const m=(q+w)/2;const n=nrm(add(add(add([0,0,0],X,Math.cos(m)),Z,Math.sin(m)),Y,.3));const j=v(p,n,0,0,id,t,h0,Y);v(p2,n,a*2,0,id,t,h0,Y);v(tip,n,a,h1-h0,id,t,h0,Y);I.push(j,j+1,j+2);}};
  const dome=(c,X,Y,Z,a,h0,id,t)=>{const K=10,R=5;let pr=null;for(let j=0;j<=R;j++){const f=j/R*1.5708,row=[];for(let i=0;i<=K;i++){const q=i/K*6.2832;const n=nrm(add(add(add([0,0,0],X,Math.cos(q)*Math.cos(f)),Z,Math.sin(q)*Math.cos(f)),Y,Math.sin(f)));row.push(v(add(add(c,Y,h0),n,a),n,q*a,f*a,id,t,h0,Y));}
    if(pr)for(let i=0;i<K;i++)I.push(pr[i],pr[i+1],row[i+1],pr[i],row[i+1],row[i]);pr=row;}spire(add(c,Y,h0+a*.9),X,Y,Z,a*.09,0,a*.8,id,2);};
- const building=(c,X,Y,Z,a,b)=>{const id=r(),q=r();if(r()<.45&&a>b*.62&&a<b*1.7){const t=X;X=Z;Z=[-t[0],-t[1],-t[2]];const u=a;a=b;b=u;}
-  if(lod===2){const h=6+r()*r()*24;if(q<.12)box(c,X,Y,Z,a,b,2,id,4,-3,2.5);else{box(c,X,Y,Z,a,b,h,id,0,-3,null);r()<.5?gable(c,X,Y,Z,a,b,h,b*.45,id,11):0;if(r()<.5)box(add(add(c,X,(r()-.5)*a),Z,(r()-.5)*b),X,Y,Z,a*.3,b*.3,h+4+r()*12,id*.5,0,h-1,11);quad(...[[-a,-b],[a,-b],[a,b],[-a,b]].map(([x,z])=>add(add(add(c,X,x),Z,z),Y,h)),Y,[0,a*2,a*2,0],[0,0,b*2,b*2],id,11,h,Y);}
-   if(q>.955)spire(c,X,Y,Z,Math.min(a,b)*.4,h,h+15,id,1);return;}
+ let hk=1;const building=(c,X,Y,Z,a,b)=>{const id=r(),q=r();if(r()<.45&&a>b*.62&&a<b*1.7){const t=X;X=Z;Z=[-t[0],-t[1],-t[2]];const u=a;a=b;b=u;}
+  if(lod===2){const h=(5+r()*r()*14)*hk;if(q<.12)box(c,X,Y,Z,a,b,2,id,4,-3,2.5);else{box(c,X,Y,Z,a,b,h,id,0,-3,null);r()<.5?gable(c,X,Y,Z,a,b,h,b*.45,id,11):0;if(r()<.5)box(add(add(c,X,(r()-.5)*a),Z,(r()-.5)*b),X,Y,Z,a*.3,b*.3,h+4+r()*12,id*.5,0,h-1,11);quad(...[[-a,-b],[a,-b],[a,b],[-a,b]].map(([x,z])=>add(add(add(c,X,x),Z,z),Y,h)),Y,[0,a*2,a*2,0],[0,0,b*2,b*2],id,11,h,Y);}
+   if(q>.955)spire(c,X,Y,Z,Math.min(a,b)*.4,h,h+11,id,1);return;}
   if(q<.10){ // bahçe
    const K=lod?2:5;box(c,X,Y,Z,a,b,.8,id,5,-3,5);for(let i=0;i<K;i++){const s=2.4+r()*2.6;const p=add(add(c,X,(r()-.5)*a*1.4),Z,(r()-.5)*b*1.4);const m=lod?4:6;spire(p,X,Y,Z,s*.75,s*1.1,s*2.6,id*.7+r()*.3,5,m);spire(add(p,Y,s*2.2),X,[-Y[0],-Y[1],-Y[2]],Z,s*.75,s*1.1,s*1.9,id,5,m);}return;}
-  let h=9+r()*13+(r()<.15?9:0);
+  let h=(6+r()*9)*hk+(r()<.10?7:0);
   if(q>.982){ // katedral / kubbe
-   h=20+r()*8;box(c,X,Y,Z,a*1.02,b,h,id,3,-3,1);if(r()<.5){const R=Math.min(a,b)*.72;box(c,X,Y,Z,R*.8,R*.8,h+7,id,3,h-1,1);dome(c,X,Y,Z,R,h+7,id,4);}else{gable(c,X,Y,Z,a,b,h,b*1.1,id,2);for(const s of[-1,1]){const p=add(add(c,X,a*.82),Z,s*b*.75);box(p,X,Y,Z,2.6,2.6,h+20,id,3,-3,null);spire(p,X,Y,Z,2.8,h+20,h+33+r()*8,id,2);}}return;}
+   h=15+r()*6;box(c,X,Y,Z,a*1.02,b,h,id,3,-3,1);if(r()<.5){const R=Math.min(a,b)*.72;box(c,X,Y,Z,R*.8,R*.8,h+7,id,3,h-1,1);dome(c,X,Y,Z,R,h+7,id,4);}else{gable(c,X,Y,Z,a,b,h,b*1.1,id,2);for(const s of[-1,1]){const p=add(add(c,X,a*.82),Z,s*b*.75);box(p,X,Y,Z,1.9,1.9,h+13,id,3,-3,null);spire(p,X,Y,Z,2.1,h+13,h+23+r()*6,id,2);}}return;}
   if(q>.95){ // kule
-   const w=Math.min(a,b)*.55;h=20+r()*16;box(c,X,Y,Z,a,b,h*.4,id,0,-3,1);box(c,X,Y,Z,w,w,h,id,3,h*.4-1,null);spire(c,X,Y,Z,w*1.15,h,h+8+r()*9,id,r()<.5?2:4,r()<.5?4:8);return;}
+   const w=Math.min(a,b)*.55;h=14+r()*13;box(c,X,Y,Z,a,b,h*.4,id,0,-3,1);box(c,X,Y,Z,w,w,h,id,3,h*.4-1,null);spire(c,X,Y,Z,w*1.15,h,h+8+r()*9,id,r()<.5?2:4,r()<.5?4:8);return;}
   box(c,X,Y,Z,a,b,h,id,0);
   const t=(r()<.62?1:2)+(lod?10:0);if(r()<.86)gable(c,X,Y,Z,a,b,h,b*(.45+r()*.5),id,t);else{quad(...[[-a,-b],[a,-b],[a,b],[-a,b]].map(([x,z])=>add(add(add(c,X,x),Z,z),Y,h)),Y,[0,a*2,a*2,0],[0,0,b*2,b*2],id,r()<.5?5:t,h,Y);}
   if(!lod){const ch=1+Math.floor(r()*2);for(let i=0;i<ch;i++){const p=add(add(c,X,(r()-.5)*a*1.5),Z,(r()-.5)*b*.7);box(p,X,Y,Z,.55,.75,h+b*.7+1.2+r(),id,6,h,6);}
    if(r()<.45){const n=2+Math.floor(r()*2);for(let i=0;i<n;i++){const p=add(add(c,X,((i+.5)/n-.5)*a*1.7),Z,b*.62*(r()<.5?1:-1));box(p,X,Y,Z,.9,1.1,h+b*.33+1.4,id,0,h,t);}}}
  };
- const W=[13.5,16.5,31][lod],D=[11.5,13,21][lod],ST=[4,4,5][lod];
- const rows=(uLen,vLen,F,inside)=>{ // F(u,v)->{p,Y,X,Z}
-  const nr=Math.max(1,Math.round(vLen/(D+ST)));const rd=vLen/nr;
-  for(let j=0;j<nr;j++){const vv=-vLen/2+(j+.5)*rd;let u=r()*3;while(u<uLen-5){let w=W*(.55+r()*.75);if(u+w>uLen)w=uLen-u;const cu=u+w/2;u+=w+(r()<.16?ST:.15);if(w<5||r()<.025)continue;if(inside&&!inside(cu,vv))continue;const f=F(cu,vv);building(f.p,f.X,f.Y,f.Z,w/2-.05,rd/2-ST*.40-r()*r()*1.6);}}};
+ const W=[9.5,12,21][lod],D=[8.6,10,15.5][lod],ST=[3,3,4][lod];
+ const rows=(uLen,vLen,F,inside)=>{ // F(u,v)->{p,Y,X,Z}; yüzey mahallelere bölünür, her birinin yönü ve boyu farklı
+  const nu=Math.max(1,Math.round(uLen/(W*4.6))),nv=Math.max(1,Math.round(vLen/(W*4.4))),bu=uLen/nu,bv=vLen/nv;
+  for(let I0=0;I0<nu;I0++)for(let J0=0;J0<nv;J0++){const sw=r()<.5,hf=.72+r()*.62+(r()<.13?.75:0),mg=ST*.5+(r()<.3?ST*.5:0),cu=(I0+.5)*bu,cv=-vLen/2+(J0+.5)*bv;const A_=(sw?bv:bu)-mg*2,B_=(sw?bu:bv)-mg*2;
+   const nr=Math.max(1,Math.round(B_/((D+ST*.55)*(.85+r()*.4)))),rd=B_/nr;hk=hf;
+   for(let j=0;j<nr;j++){const b=-B_/2+(j+.5)*rd;let a=-A_/2-r()*2;while(a<A_/2-3){let w=W*(.5+r()*.85);if(a+w>A_/2)w=A_/2-a;const ca=a+w/2;a+=w+(r()<.12?ST:.12);if(w<4||r()<.03)continue;const u=cu+(sw?b:ca),v2=cv+(sw?ca:b);if(inside&&!inside(u,v2))continue;const f=F(u,v2);
+     if(sw)building(f.p,f.Z,f.Y,[-f.X[0],-f.X[1],-f.X[2]],w/2-.04,rd/2-ST*.26-r()*r()*1.2);else building(f.p,f.X,f.Y,f.Z,w/2-.04,rd/2-ST*.26-r()*r()*1.2);}}}};
  const slab=(nu,nv,F)=>{let pr=null;for(let i=0;i<=nu;i++){const row=[];for(let j=0;j<=nv;j++){const f=F(i/nu,j/nv);if(!f){row.push(-1);continue;}row.push(v(f.p,f.Y,f.u,f.v,.5,7,0,f.Y));}if(pr)for(let j=0;j<nv;j++){const a=pr[j],b=pr[j+1],c=row[j+1],d=row[j];if(a>=0&&b>=0&&c>=0&&d>=0)I.push(a,b,c,a,c,d);}pr=row;}};
  const ax=[[1,0,0],[0,1,0],[0,0,1]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
  const d0=W0+RF,len=L/2-d0;
@@ -63,7 +66,7 @@ void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.);vW=w.xy
  vSh=latShadow(w.xyz+vS*30.,uSun);gl_Position=projectionMatrix*viewMatrix*w;}`,/*glsl*/`
 varying vec3 vN,vW,vS;varying vec2 vU;varying vec3 vB;varying float vSh;
 void main(){vec3 n=normalize(vN),v=normalize(uEye-vW);if(dot(n,v)<0.)n=-n;float id=vB.x,t=vB.y,H=vB.z;float h1=h11(id*91.7),h2=h11(id*57.3+3.),h3=h11(id*33.1+7.);
- vec2 u=vU;float dist=length(uEye-vW);float ld=step(9.,t);t-=ld*10.;vec3 a;float em=0.,rough=.85;float ao=1.;vec4 nz=texture2D(uNoise,u*.021+vec2(h1,h2));vec4 nf=texture2D(uNoise,u*.11+h3);
+ vec2 u=vU;float dist=length(uEye-vW);float ld=step(9.,t);t-=ld*10.;vec3 a;float em=0.,rough=.85;float ao=1.;vec4 nz=texture2D(uNoise,u*.021+vec2(h1,h2));vec4 nf=texture2D(uNoise,u*.11+h3);float farw=smoothstep(350.,1200.,dist);
  if(t<.5||(t>2.5&&t<3.5)){ // cephe
   float goth=step(2.5,t);
   vec3 p0=vec3(.37,.30,.215),p1=vec3(.42,.38,.31),p2=vec3(.27,.255,.23),p3=vec3(.32,.19,.135),p4=vec3(.20,.195,.19);
@@ -87,30 +90,30 @@ void main(){vec3 n=normalize(vN),v=normalize(uEye-vW);if(dot(n,v)<0.)n=-n;float 
   float grn=smoothstep(.62,.75,nz.r)*step(.55,h2);a=mix(a,vec3(.024,.042,.011)*(.6+nf.g),grn*.8);
  }else if(t<2.2){ // çatı
   vec3 r1=mix(vec3(.25,.070,.030),vec3(.27,.125,.065),h1),r2=mix(vec3(.080,.078,.078),vec3(.155,.140,.125),h1);a=t<1.5?mix(r1,vec3(.17,.115,.080),step(.5,h2)*.85):r2;
-  float fw=fwidth(u.y);float ti=sin(u.y*9.)*.5+.5;a*=mix(1.,.72+.4*ti,1.-smoothstep(.12,.4,fw));if(ld>.5){vec2 q=u/vec2(8.5+3.*h1,6.8);float r2=h21(floor(q)+id*77.),r3=h21(floor(q)+id*31.+5.);vec2 ff=abs(fract(q)-.5);vec3 wl=mix(vec3(.40,.35,.28),vec3(.22,.21,.20),r3);a=mix(a*(.6+.8*r3),wl,step(.55,r2));a=mix(a,vec3(.022,.036,.010),step(.88,r2));a*=mix(1.,.38,smoothstep(.38,.47,max(ff.x,ff.y)));em=step(1.-.13*uNight-.004,r3)*mix(.3,.62,uNight)*.5*step(.55,r2);}a*=.65+.6*nf.g;a=mix(a,vec3(.032,.047,.014),smoothstep(.6,.8,nz.r)*.6);
+  float fw=fwidth(u.y);float ti=sin(u.y*9.)*.5+.5;a*=mix(1.,.72+.4*ti,1.-smoothstep(.12,.4,fw));if(ld>.5){vec2 q=u/vec2(5.2+2.*h1,4.6);float r2=h21(floor(q)+id*77.),r3=h21(floor(q)+id*31.+5.);vec2 ff=abs(fract(q)-.5);vec3 wl=mix(vec3(.50,.46,.40),vec3(.30,.29,.28),r3);a=mix(a*(.7+.8*r3),wl,step(.42,r2));a=mix(a,vec3(.022,.036,.010),step(.88,r2));a*=mix(1.,.38,smoothstep(.38,.47,max(ff.x,ff.y)));em=step(1.-.13*uNight-.004,r3)*mix(.3,.62,uNight)*.5*step(.55,r2);}a*=.65+.6*nf.g;a=mix(a,vec3(.032,.047,.014),smoothstep(.6,.8,nz.r)*.6);
  }else if(t<3.)a=vec3(.02,.036,.009);
  else if(t<4.5){a=mix(vec3(.07,.135,.11),vec3(.10,.115,.145),step(.5,h1));a*=.7+.5*nf.g;rough=.5;}
  else if(t<5.5){a=mix(vec3(.010,.021,.005),vec3(.034,.054,.012),nf.g*.7+h1*.3);}
  else if(t<6.5){a=vec3(.18,.10,.07)*(.6+.6*h2);}
  else{ // sokak
   a=mix(vec3(.06,.06,.056),vec3(.11,.10,.085),nz.g);a=mix(a,vec3(.022,.04,.01),smoothstep(.5,.62,nz.r));ao=.45;em=smoothstep(.62,.8,nf.g)*uNight*.35;}
- vec3 sn=normalize(vS);float open=smoothstep(-.12,.2,dot(sn,uSun));
+ a=mix(a,vec3(dot(a,vec3(.33)))*vec3(1.04,1.,.96)*1.25,farw*.22);ao=mix(ao,ao*.6+.4,farw*.6);vec3 sn=normalize(vS);float open=smoothstep(-.12,.2,dot(sn,uSun));
  vec3 c=light(a,n,v,rough,vSh*open,ao);
  c+=a*uSunCol*.045*ao*max(-sn.y,0.); // yerden seken ışık
- c+=em*mix(.62,.80,uNight)*mix(vec3(1.,.86,.62),mix(vec3(1.,.62,.25),vec3(.75,.85,1.),step(.82,h3)),.6);
- gl_FragColor=vec4(haze(c,vW),1.);}`,{},{side:THREE.DoubleSide});
+ c+=em*mix(.62,1.5,uNight)*mix(vec3(1.,.86,.62),mix(vec3(1.,.62,.25),vec3(.75,.85,1.),step(.82,h3)),.6);
+ float fa=1.-smoothstep(2300.,3700.,dist);gl_FragColor=vec4(haze(c,vW),fa);}`,{},{side:THREE.DoubleSide,transparent:true,depthWrite:true,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor});
 export class City{
  constructor(scene){this.mat=cityMat();this.im=[];const R=[];
   const cube=[];for(const x of[0,1,2])for(const s of[1,-1])for(let q=0;q<4;q++){const u=new THREE.Vector3();u.setComponent(x,s);const w=new THREE.Vector3();w.setComponent((x+1)%3,1);const w2=new THREE.Vector3().crossVectors(u,w);const f=w.clone().multiplyScalar([1,0,-1,0][q]).add(w2.clone().multiplyScalar([0,1,0,-1][q]));cube.push(new THREE.Matrix4().makeBasis(u,f,new THREE.Vector3().crossVectors(u,f)));}
   this.rot=cube;
-  for(let l=0;l<3;l++){for(let vr=0;vr<2;vr++){const g=nodeGeo(11+vr*7+l,l);const m=new THREE.InstancedMesh(g,this.mat,l===2?700:200);m.count=0;m.frustumCulled=false;scene.add(m);this.im.push(m);}}
+  for(let l=0;l<3;l++){for(let vr=0;vr<2;vr++){const g=nodeGeo(11+vr*7+l,l);const m=new THREE.InstancedMesh(g,this.mat,l===2?420:160);m.count=0;m.frustumCulled=false;m.renderOrder=-l;scene.add(m);this.im.push(m);}}
   this.fr=new THREE.Frustum();this.pm=new THREE.Matrix4();this.sp=new THREE.Sphere(new THREE.Vector3(),L*.62);this.q=1;}
  update(cam){const e=cam.position;this.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.fr.setFromProjectionMatrix(this.pm);
-  const R=5,cx=Math.round(e.x/L),cy=Math.round(e.y/L),cz=Math.round((e.z-ZO)/L),n=[0,0,0,0,0,0];const m=new THREE.Matrix4();
-  for(let i=-R;i<=R;i++)for(let j=-R;j<=3;j++)for(let k=-R;k<=R;k++){const X=(cx+i)*L,Y=(cy+j)*L,Z=(cz+k)*L+ZO;this.sp.center.set(X,Y,Z);const dx=Math.abs(e.x-X),dy=Math.abs(e.y-Y),dz=Math.abs(e.z-Z),D=Math.hypot(dx,dy,dz);if(D>L*4.6||!this.fr.intersectsSphere(this.sp))continue;
+  const R=4,cx=Math.round(e.x/L),cy=Math.round(e.y/L),cz=Math.round((e.z-ZO)/L),n=[0,0,0,0,0,0];const m=new THREE.Matrix4();
+  const todo=[];for(let i=-R;i<=R;i++)for(let j=-R;j<=3;j++)for(let k=-R;k<=R;k++){const X=(cx+i)*L,Y=(cy+j)*L,Z=(cz+k)*L+ZO;this.sp.center.set(X,Y,Z);const dx=Math.abs(e.x-X),dy=Math.abs(e.y-Y),dz=Math.abs(e.z-Z),D=Math.hypot(dx,dy,dz);if(D>L*3.35||!this.fr.intersectsSphere(this.sp))continue;
    // artı-şekle uzaklık
    const q=(a,b,c)=>Math.hypot(Math.max(a-L/2,0),Math.max(b-W0,0),Math.max(c-W0,0));const d=Math.min(q(dx,dy,dz),q(dy,dx,dz),q(dz,dx,dy));
-   const l=d<520*this.q?0:d<1300*this.q?1:2;const h=((cx+i)*73856093^(cy+j)*19349663^(cz+k)*83492791)>>>0;const b=l*2+(h>>>5)%2;const im=this.im[b];if(n[b]>=im.instanceMatrix.count)continue;
-   m.copy(this.rot[h%24]);m.setPosition(X,Y,Z);im.setMatrixAt(n[b]++,m);}
+   const l=d<360*this.q?0:d<1000*this.q?1:2;const h=((cx+i)*73856093^(cy+j)*19349663^(cz+k)*83492791)>>>0;const b=l*2+(h>>>5)%2;todo.push([D,b,h%24,X,Y,Z]);}
+  todo.sort((p,q)=>q[0]-p[0]);for(const[,b,h,X,Y,Z]of todo){const im=this.im[b];if(n[b]>=im.instanceMatrix.count)continue;m.copy(this.rot[h]);m.setPosition(X,Y,Z);im.setMatrixAt(n[b]++,m);}
   this.im.forEach((im,i)=>{im.count=n[i];im.visible=n[i]>0;im.instanceMatrix.needsUpdate=true;});}
 }
