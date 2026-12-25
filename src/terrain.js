@@ -12,37 +12,37 @@ void main(){vec3 n=normalize(vN);vec3 v=normalize(uEye-vW);float dist=length(uEy
  vec4 n0=texture2D(uNoise,p*.0045),n1=texture2D(uNoise,p*.031),n2=texture2D(uNoise,p*.17),n3=texture2D(uNoise,p*.71);
  float near=1.-smoothstep(12.,70.,dist);
  // toprak maskesi
- float edge=ad-w+(n2.g-.5)*1.1+(n3.r-.5)*.5+(n1.g-.5)*.8;
- float dirt=1.-smoothstep(-.18,.32,edge);
- float worn=(1.-smoothstep(0.,3.6*vD.z+.8,ad-w))*vD.z; dirt=max(dirt,smoothstep(.52,.72,n2.g*.6+n3.g*.4+worn*.24-.02)*step(.05,worn));
+ float edge=ad-w+(n2.g-.5)*.50+(n3.r-.5)*.12+(n1.g-.5)*.75;
+ float dirt=1.-smoothstep(-.10,.20,edge);
+ float worn=(1.-smoothstep(0.,3.6*vD.z+.8,ad-w))*vD.z; dirt=max(dirt,smoothstep(.60,.74,n2.g*.7+n3.g*.3+worn*.22-.02)*step(.05,worn));
  // çim
- vec3 g1=vec3(.031,.045,.015),g2=vec3(.074,.093,.034),g3=vec3(.135,.128,.056);
+ vec3 g1=vec3(.020,.050,.015),g2=vec3(.060,.112,.028),g3=vec3(.150,.170,.050);
  vec3 grass=mix(g1,g2,smoothstep(.25,.75,n1.r*.55+n0.g*.45));grass=mix(grass,g3,smoothstep(.62,.9,n0.r*.5+n1.g*.5)*.55);
- float blade=mix(.5,n3.b*.6+n3.g*.4,near);grass*=.45+1.1*blade;grass*=.62+.76*n2.r;grass*=.72+.56*texture2D(uNoise,p*vec2(1.9,.9)+.4).b;
+ float blade=mix(.5,n3.b*.6+n3.g*.4,near);grass*=.72+.56*blade;grass*=.74+.52*n2.r;grass=mix(grass,grass*vec3(1.35,1.18,.9),smoothstep(.5,.7,n1.g)*.6);{float bp=texture2D(uNoise,p*vec2(.052,.021)+n0.rg*.4).r;grass=mix(grass,grass*vec3(1.55,1.30,.85),smoothstep(.54,.66,bp)*.75);grass=mix(grass,grass*vec3(.58,.72,.86),smoothstep(.46,.36,bp)*.75);}
  grass*=1.-.38*(1.-smoothstep(.0,.55,abs(edge-.30)))*(1.-dirt);
  // çiçekler
- vec2 fc0=floor(p*2.2),fo=vec2(h21(fc0),h21(fc0+7.7));float fl=step(length(fract(p*2.2)-.2-.6*fo),.03+.03*fo.x)*step(.86,h21(fc0+3.1)*.6+n1.g*.55+n0.g*.12);
+ vec2 fc0=floor(p*1.7),fo=vec2(h21(fc0),h21(fc0+7.7));float fpt=texture2D(uNoise,p*.013+.37).g;float fl=smoothstep(.115,.075,length(fract(p*1.7)-.25-.5*fo)/(.7+.6*fo.x))*step(.78,h21(fc0+3.1)*.42+smoothstep(.42,.72,fpt)*.62);
  // toprak rengi
- vec3 dc=mix(vec3(.135,.072,.038),vec3(.38,.215,.122),n2.r*.5+n3.g*.5);dc=mix(dc,vec3(.44,.305,.205),smoothstep(.5,.85,n1.r)*.55);
- float rut=smoothstep(.32,.05,abs(ad-w*.38));dc*=1.-.22*rut;dc*=.66+.62*n3.b*mix(.7,1.,near);dc*=.80+.36*texture2D(uNoise,p*vec2(1.9,1.9)).g;
+ vec3 dc=mix(vec3(.21,.100,.043),vec3(.41,.225,.105),n2.r*.65+n3.g*.35);dc=mix(dc,vec3(.47,.31,.18),smoothstep(.45,.8,n1.r)*.6);
+ float rut=smoothstep(.32,.05,abs(ad-w*.38));dc*=1.-.22*rut;dc*=.80+.36*n3.b*mix(.7,1.,near);dc*=.88+.22*texture2D(uNoise,p*vec2(1.9,1.9)).g;
  float sr=.03+.15*n3.r*n3.r*n2.g*2.;float st=smoothstep(sr+.03,sr,texture2D(uNoise,p*.33+n2.rg*.02).a)*smoothstep(.40,.62,n2.r)*step(.35,h21(floor(p*2.6)));dc=mix(dc,vec3(.30,.235,.17)*(.5+.8*n3.r),st*.75*near);
- vec3 bn=vec3(n3.g-.5,0.,n3.r-.5)*(.9*near)+vec3(n2.g-.5,0.,n2.r-.5)*.5;
+ vec3 bn=vec3(n3.g-.5,0.,n3.r-.5)*(.42*near)+vec3(n2.g-.5,0.,n2.r-.5)*.28;
  // kaya
  float ny=n.y;vec3 tw=abs(n);tw/=(tw.x+tw.y+tw.z);
  float zz=vW.y;vec4 rx=texture2D(uNoise,vW.zy*vec2(.045,.028)),rz=texture2D(uNoise,vW.xy*vec2(.045,.028));vec4 rk=mix(rz,rx,tw.x/(tw.x+tw.z+.001));
  vec4 rx2=texture2D(uNoise,vW.zy*.23),rz2=texture2D(uNoise,vW.xy*.23);vec4 rk2=mix(rz2,rx2,tw.x/(tw.x+tw.z+.001));
  float strata=texture2D(uNoise,vec2(zz*.035+rk.r*.12,.3)).g;
- vec3 rock=mix(vec3(.115,.070,.046),vec3(.42,.285,.200),rk.g*.5+strata*.6);rock*=.55+.62*rk2.g+.3*rk2.r;rock*=.62+.42*smoothstep(.0,.10,abs(rk.r-.5+(rk2.g-.5)*.22))*smoothstep(.0,.07,abs(rk2.r-.46));
+ vec3 rock=mix(vec3(.17,.120,.092),vec3(.45,.355,.265),smoothstep(.25,.75,rk.g*.5+strata*.55));rock=mix(rock,rock*vec3(.72,.78,.95),smoothstep(.5,.7,rk.r)*.7);rock*=.70+.42*rk2.g+.2*rk2.r;{float sb=fract(zz*.115+rk.g*1.7+rk2.r*.35);rock*=1.-.30*smoothstep(.72,.90,sb)*(1.-smoothstep(.94,1.,sb));rock=mix(rock,rock*vec3(1.18,.98,.80),smoothstep(.35,.7,texture2D(uNoise,vec2(zz*.012,.7)).g)*.7);}rock*=.62+.42*smoothstep(.0,.10,abs(rk.r-.5+(rk2.g-.5)*.22))*smoothstep(.0,.07,abs(rk2.r-.46));
  float rockM=smoothstep(.70,.52,ny+(n2.r-.5)*.22+(rk2.g-.5)*.12);
  float moss=smoothstep(.55,.75,n1.r*.6+rk.r*.4);rock=mix(rock,grass*1.1,moss*.75*smoothstep(.35,.6,ny+.1));
  // yamaç ormanı
  float far=smoothstep(26.,60.,ad+(n0.r-.5)*40.);float forest=far*smoothstep(.36,.52,n0.g*.6+n1.r*.25+.12)*(1.-rockM*.75);
- vec3 fc=mix(vec3(.005,.011,.004),vec3(.020,.034,.009),n2.g*.6+n3.r*.4);
- vec3 a=mix(grass,rock,rockM);bn=mix(bn,(vec3(rk2.r,rk2.g,rk2.a)-.5)*1.5,rockM);
+ vec3 fc=mix(vec3(.010,.034,.012),vec3(.040,.085,.020),n2.g*.6+n3.r*.4);
+ vec3 a=mix(grass,rock,rockM);bn=mix(bn,(vec3(rk2.r,rk2.g,rk2.a)-.5)*.85,rockM);
  a=mix(a,fc,forest);
  float dm=dirt*(1.-smoothstep(12.,22.,ad))*(1.-rockM*.6);a=mix(a,dc,dm);
- a=mix(a,mix(vec3(.55),vec3(.45,.30,.03),step(.62,fo.y)),fl*(1.-dm)*(1.-rockM)*(1.-forest)*smoothstep(120.,30.,dist)*smoothstep(4.,16.,dist)*.8);
- n=normalize(n+bn*(1.-forest*.5));
+ a=mix(a,(fo.y<.5?vec3(.62,.60,.52):fo.y<.78?vec3(.62,.42,.04):vec3(.50,.20,.34)),fl*(1.-dm)*(1.-rockM)*(1.-forest)*smoothstep(150.,60.,dist)*smoothstep(3.,9.,dist)*.9);
+ n=normalize(n+bn*(1.-forest*.5)*clamp(dot(n,uSun)*2.-.25,.08,1.));
  float vis=vS*shadowAt(vW,.0009);
  float ao=.72+.28*smoothstep(.2,.9,ny);ao*=mix(1.,.55+.6*n2.g,forest);
  // çimde ışık sızması
@@ -131,8 +131,8 @@ void main(){float c=cos(iB.x),s=sin(iB.x);vec3 p=position;float fl=iB.z;float h=
  float wd=sin(uTime*2.6+w0.x*.6+w0.z*.45)*.5+sin(uTime*5.1+w0.x*1.7)*.2;q.x+=wd*t*t*h*.35;
  vec4 w=w0+vec4(q,0.);vW=w.xyz;vS=latShadow(w0.xyz+vec3(0.,4.,0.),uSun);
  vec4 n1=texture2D(uNoise,w0.xz*.031),n0=texture2D(uNoise,w0.xz*.0045);
- vec3 g1=vec3(.031,.045,.015),g2=vec3(.074,.093,.034),g3=vec3(.135,.128,.056);vec3 a=mix(g1,g2,smoothstep(.25,.75,n1.r*.55+n0.g*.45));a=mix(a,g3,smoothstep(.62,.9,n0.r*.5+n1.g*.5)*.55);
- a*=(.50+1.0*t)*(.75+.6*iB.y);a=mix(a,vec3(.085,.085,.028),step(.90,iB.y)*.5);
+ vec3 g1=vec3(.020,.050,.015),g2=vec3(.060,.112,.028),g3=vec3(.150,.170,.050);vec3 a=mix(g1,g2,smoothstep(.25,.75,n1.r*.55+n0.g*.45));a=mix(a,g3,smoothstep(.62,.9,n0.r*.5+n1.g*.5)*.55);
+ a*=(.72+.62*t)*(.85+.35*iB.y);a=mix(a,vec3(.16,.19,.045),step(.90,iB.y)*.5);
  if(fl>.5&&aB<3.5)a=fl>1.5?vec3(.50,.33,.02):vec3(.52,.52,.48);
  vC=a;vN=normalize(vec3(q.x*.8,1.,q.z*.8));gl_Position=projectionMatrix*viewMatrix*w;}`,/*glsl*/`
 varying vec3 vC,vW,vN;varying float vS;void main(){vec3 v=normalize(uEye-vW);float vis=vS*shadowAt(vW,.0012);vec3 c=light(vC,normalize(vN),v,.8,vis,.9);

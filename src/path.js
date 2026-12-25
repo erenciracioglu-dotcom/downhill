@@ -1,7 +1,7 @@
 import {clamp,lerp,sstep,rng,noise} from './util.js';
-export const L=1200,W0=50,RF=135;                 // lattice period, beam half width, arch radius
+export const L=1900,W0=145,RF=230;                 // lattice period, beam half width, arch radius
 export const LEN=30000;
-export const P0=1.70,X0=-.25*L,ZO=(P0-1)*L;
+export const P0=1.84,X0=-.25*L,ZO=(P0-1)*L;
 export const SEG=2;                                // samples per metre
 const GATE0=620,GATED=860;
 export const gateS=i=>GATE0+i*GATED;
@@ -18,8 +18,8 @@ export class Path{
   for(let i=0;i<n;i++){const s=i/SEG,g=gz(s),st=sstep(20,220,s);
    const e=(.25+.95*sstep(.3,.7,noise(s/230+o[0],3)))*(1-g)*(.45+.55*st);
    this.X[i]=X0+42*Math.sin(s/95+p1+1.1*noise(s/260+o[1],7))+10*e*Math.sin(s/30+p2+1.1*noise(s/170+o[2],9))+(1-st)*-10;
-   const p=s/L+P0,ref=L*(1.705-p)/2;if(y===null)y=ref;
-   if(i===0)this.fz=.55;this.fz+=1/SEG/(150+130*noise(s/400+o[3],1));if(this.fz>=1)this.fz-=1;const fz=this.fz,saw=fz<.07?lerp(.33,.72,sstep(0,.07,fz)):lerp(.72,.33,(fz-.07)/.93);const sl=-lerp(saw,.5,g*.75)-.045*(noise(s/42+o[3],1)-.5);y+=sl/SEG;y+=(ref-y)*.002;this.Y[i]=y;
+   const p=s/L+P0,ref=L*(1.682-p)/2;if(y===null)y=ref;
+   if(i===0)this.fz=.55;this.fz+=1/SEG/(150+130*noise(s/400+o[3],1));if(this.fz>=1)this.fz-=1;const fz=this.fz,saw=fz<.07?lerp(.33,.72,sstep(0,.07,fz)):lerp(.72,.33,(fz-.07)/.93);const sl=-lerp(saw,.5,g*.75)-.045*(noise(s/42+o[3],1)-.5);y+=sl/SEG;y+=(ref-y)*.003;this.Y[i]=y;
    const wm=10*(1-sstep(350,800,s));this.WL[i]=lerp(wm+5+16*Math.pow(noise(s/130+o[4],2),1.5)*(1-.4*sstep(2500,9000,s)),17,g);
    this.WR[i]=lerp(wm+5+16*Math.pow(noise(s/120+o[5],4),1.5)*(1-.4*sstep(2500,9000,s)),17,g);
    const a=sstep(.62,.7,noise(s/150+o[6],5))*(1-g)*sstep(180,260,s),b=sstep(.62,.7,noise(s/150+o[7],6))*(1-g)*sstep(180,260,s);
@@ -29,7 +29,7 @@ export class Path{
   for(const w of[this.wl,this.wr]){for(let k=0;k<2;k++){let a=0;for(let i=0;i<n;i++){a+=(w[i]-a)*.09;w[i]=a;}for(let i=n-1;i>=0;i--){a+=(w[i]-a)*.09;w[i]=a;}}}
   for(let i=1;i<n-1;i++){this.DX[i]=(this.X[i+1]-this.X[i-1])*SEG/2;}this.DX[0]=this.DX[1];this.DX[n-1]=this.DX[n-2];
   for(let i=1;i<n-1;i++){const c=1/Math.sqrt(1+this.DX[i]**2);this.C[i]=c;this.K[i]=(this.DX[i+1]-this.DX[i-1])*SEG/2*c*c*c;}this.C[0]=this.C[1];this.C[n-1]=this.C[n-2];
-  for(let i=0;i<n;i++){const s=i/SEG;this.W[i]=.42+.38*noise(s/40+o[8],8)+1.05*sstep(.008,.024,Math.abs(this.K[i]))+1.1*sstep(.62,.78,noise(s/90+o[9],8))+gz(s)*.8;}
+  for(let i=0;i<n;i++){const s=i/SEG;this.W[i]=.42+.38*noise(s/40+o[8],8)+.85*sstep(.008,.024,Math.abs(this.K[i]))+.85*sstep(.62,.78,noise(s/90+o[9],8))+gz(s)*.8;}
   this.layout(r,gz);
  }
  at(A,s){const f=clamp(s*SEG,0,this.n-2),i=f|0;return A[i]+(A[i+1]-A[i])*(f-i);}

@@ -31,8 +31,8 @@ export const MISSIONS=[
 export const TAUNTS=['Hey! O benim çizgimdi!','Frenlerin var mı senin?!','Şansın yaver gitti!','Koyunlara selam söyle!','Annen biliyor mu bunu?','Dur, ayakkabım çözüldü!','Aşağıda görüşürüz!','Deli misin sen?!'];
 const D=[-.60,.78,-.10];
 export const THEMES=[
- {n:'ÖĞLE GÜNEŞİ',sun:'#fff0d8',sunI:3.3,zen:'#1f5fb0',hor:'#8fb8da',hn:'#566f88',hf:'#7199ba',au:'#8fa8c4',auI:1.25,ad:'#6a6f66',adI:.42,cl:'#ffffff',clI:1.25,night:0,dir:D,exp:.64},
- {n:'ALTIN SAAT',sun:'#ffb766',sunI:3.3,zen:'#4a78b4',hor:'#f0cfae',hn:'#7d7682',hf:'#c9ab9c',au:'#9fadcc',auI:.80,ad:'#6d5a50',adI:.42,cl:'#ffd9b0',clI:1.6,night:.12,dir:[-.72,.50,.30],exp:.68},
- {n:'ALACAKARANLIK',sun:'#ffb597',sunI:1.6,zen:'#2b3f7c',hor:'#d9a0a8',hn:'#545880',hf:'#8f7f9e',au:'#8f97cc',auI:.95,ad:'#4e3f5c',adI:.5,cl:'#ff9f98',clI:1.0,night:.65,dir:[-.76,.42,.25],exp:.95},
- {n:'GECE ŞEHRİ',sun:'#9fbcff',sunI:.95,zen:'#050b22',hor:'#152748',hn:'#0f1930',hf:'#192c4e',au:'#4b67a8',auI:.36,ad:'#5a4636',adI:.42,cl:'#6d83b5',clI:.26,night:1,dir:[-.45,.80,.25],exp:1.3},
- {n:'ŞAFAK',sun:'#ffc9a6',sunI:2.3,zen:'#3d6fb4',hor:'#ffd3c0',hn:'#6d7ca3',hf:'#c3a9bd',au:'#93a8d6',auI:.7,ad:'#6a6470',adI:.45,cl:'#ffe6dc',clI:1.4,night:.25,dir:[-.65,.58,-.30],exp:.72}];
+ {n:'ÖĞLE GÜNEŞİ',sun:'#ffeccb',sunI:3.4,zen:'#1c62c4',hor:'#8cc2ee',hn:'#3f6796',hf:'#6b9ccf',dp:'#3377bd',au:'#8dabd6',auI:1.30,ad:'#6a6f66',adI:.42,cl:'#ffffff',clI:1.25,night:0,dir:D,exp:.64},
+ {n:'ALTIN SAAT',sun:'#ffb766',sunI:3.3,zen:'#4a78b4',hor:'#f0cfae',hn:'#7d7682',hf:'#d3b3a4',dp:'#8a86a8',au:'#9fadcc',auI:.80,ad:'#6d5a50',adI:.42,cl:'#ffd9b0',clI:1.6,night:.12,dir:[-.72,.50,.30],exp:.68},
+ {n:'ALACAKARANLIK',sun:'#ffb597',sunI:1.6,zen:'#2b3f7c',hor:'#d9a0a8',hn:'#545880',hf:'#8f7f9e',dp:'#54508c',au:'#8f97cc',auI:.95,ad:'#4e3f5c',adI:.5,cl:'#ff9f98',clI:1.0,night:.65,dir:[-.76,.42,.25],exp:.95},
+ {n:'GECE ŞEHRİ',sun:'#9fbcff',sunI:.62,zen:'#050b22',hor:'#152748',hn:'#0f1930',hf:'#192c4e',dp:'#0c1c3c',au:'#4b67a8',auI:.27,ad:'#5a4636',adI:.42,cl:'#6d83b5',clI:.26,night:1,dir:[-.45,.80,.25],exp:1.3},
+ {n:'ŞAFAK',sun:'#ffc9a6',sunI:2.3,zen:'#3d6fb4',hor:'#ffd3c0',hn:'#6d7ca3',hf:'#c3a9bd',dp:'#7a8cc0',au:'#93a8d6',auI:.7,ad:'#6a6470',adI:.45,cl:'#ffe6dc',clI:1.4,night:.25,dir:[-.65,.58,-.30],exp:.72}];

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {rng,col,cap,ell,sdfMesh,paint,merge,rod,tube,noise} from './util.js';
 import {solidMat,mat} from './glsl.js';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-const SK=col('#d98a5e'),SK2=col('#e8a074'),BLK=col('#17181b'),GRY=col('#4b4f55'),SIL=col('#a9adb0'),WHT=col('#d9d2c4'),BLU=col('#1f78c8');
+const SK=col('#d07c56'),SK2=col('#dd8f6a'),BLK=col('#17181b'),GRY=col('#4b4f55'),SIL=col('#a9adb0'),WHT=col('#d9d2c4'),BLU=col('#1f78c8');
 const disc=(r,w,seg,c,rg)=>{const g=new THREE.CylinderGeometry(r,r,w,seg);g.rotateZ(Math.PI/2);return paint(g,c,rg);};
 export function wheel(R,tr,knobs=true,spokes=20){const p=[];const t=new THREE.TorusGeometry(R,tr,12,56);t.rotateY(Math.PI/2);p.push(paint(t,col('#1b1a19'),.9));
  const rim=new THREE.TorusGeometry(R-tr*1.05,tr*.42,8,48);rim.rotateY(Math.PI/2);p.push(paint(rim,col('#26282b'),.35));
@@ -84,21 +84,21 @@ const leaf=(n,sph,sz,cs,seed,up=.35)=>{const r=rng(seed),P=[],N=[],C=[],I=[];con
    const nn=d.clone().addScaledVector(new THREE.Vector3(r()-.5,r()-.5,r()-.5),.7).normalize();
    for(const[a,e]of[[-1,-.35],[-.1,-1],[1,-.2],[.55,.8],[-.6,.9]]){P.push(c.x+(t.x*a+b.x*e)*z,c.y+(t.y*a+b.y*e)*z,c.z+(t.z*a+b.z*e)*z);N.push(nn.x,nn.y,nn.z);C.push(cc[0]*sh,cc[1]*sh,cc[2]*sh,.85);}I.push(o,o+1,o+2,o,o+2,o+3,o,o+3,o+4);}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('aCol',new THREE.Float32BufferAttribute(C,4));g.setIndex(I);return g;};
-const pineGeo=(n,sz,seed)=>{const r=rng(seed),P=[],N=[],C=[],I=[];const cs=[col('#1d3416'),col('#2a4620'),col('#16290f')];for(let i=0;i<n;i++){const t=Math.pow(r(),1.25),y=1+t*9.4,R=(1-t)*2.35+.12,lay=.72+.28*Math.abs(Math.sin(y*3.6)),q=r()*6.283,d=[Math.cos(q),Math.sin(q)];const rr=R*lay*(.72+.3*r()),z=sz*(.55+.7*(1-t)),o=P.length/3,cc=cs[i%3],sh=.7+.7*r();
+const pineGeo=(n,sz,seed)=>{const r=rng(seed),P=[],N=[],C=[],I=[];const cs=[col('#1c4a2a'),col('#2b6334'),col('#143a22')];for(let i=0;i<n;i++){const t=Math.pow(r(),1.25),y=1+t*9.4,R=(1-t)*2.35+.12,lay=.72+.28*Math.abs(Math.sin(y*3.6)),q=r()*6.283,d=[Math.cos(q),Math.sin(q)];const rr=R*lay*(.72+.3*r()),z=sz*(.55+.7*(1-t)),o=P.length/3,cc=cs[i%3],sh=.7+.7*r();
   const x=d[0]*rr,zz=d[1]*rr;const L=z*1.7;for(const[a,e,dy]of[[0,.55*L,-.30*L],[-z*.55,-.1*L,.02],[0,-.65*L,.26*L],[z*.55,-.1*L,.02]]){P.push(x+d[0]*e-d[1]*a,y+dy,zz+d[1]*e+d[0]*a);N.push(d[0]*.75+(r()-.5)*.4,.65,d[1]*.75+(r()-.5)*.4);C.push(cc[0]*sh,cc[1]*sh,cc[2]*sh,.9);}I.push(o,o+1,o+2,o,o+2,o+3);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('aCol',new THREE.Float32BufferAttribute(C,4));g.setIndex(I);return merge([g,rod([0,-.4,0],[0,8.5,0],.17,col('#4a3626'),.9,6,.04)]);};
 export function rockGeo(seed,c='#a89077',res=4){let g=new THREE.IcosahedronGeometry(1,res);g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g,1e-4);const p=g.attributes.position,r=rng(seed),pl=[];for(let i=0;i<13;i++){const v=new THREE.Vector3(r()-.5,r()-.5,r()-.5).normalize();pl.push([v,.62+r()*.3]);}
  const v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let k=1;for(const[n,d]of pl){const q=v.dot(n);if(q>0)k=Math.min(k,d/q);}k*=1+.05*(noise(v.x*6+9,v.z*6+v.y*4)-.5);p.setXYZ(i,v.x*k,v.y*k*.8,v.z*k);}
  g.computeVertexNormals();return paint(g,col(c),.9);}
 export function scatterModels(){
- const G=['#24451a','#355c22','#47702c','#2b5020'].map(col);const wm=()=>solidMat({wind:.012,vfx:'vC.rgb*=inst.x;'}),sm=()=>solidMat({vfx:'vC.rgb*=inst.x;'});
+ const G=['#1f5a22','#35762a','#4f9034','#276a2c'].map(col);const wm=()=>solidMat({wind:.012,vfx:'vC.rgb*=inst.x;'}),sm=()=>solidMat({vfx:'vC.rgb*=inst.x;'});
  const tr=(n,sz,sd)=>merge([leaf(n,[[0,4.6,0,2.0],[1.3,3.9,.5,1.5],[-1.2,4.0,-.6,1.55],[.3,3.6,-1.3,1.4],[-.4,3.5,1.3,1.4],[.2,6.0,0,1.35]],sz,G,sd),rod([0,-.6,0],[.1,3.8,0],.22,col('#5b4632'),.9,7,.12)]);
- const G2=['#2c4a1a','#3f6424','#54782e','#6b7f34'].map(col);
+ const G2=['#2a6a22','#43882c','#5f9f36','#86a83c'].map(col);
  const bu=(n,sz,sd)=>leaf(n,[[0,.75,0,.95],[.85,.55,.3,.7],[-.75,.5,-.35,.75],[.1,.5,-.85,.65],[-.2,.45,.85,.6]],sz,G2,sd);
  const M=(geo,m,max,shadow=true)=>({geo,mat:m,max,shadow});
  return{tree:M(tr(2100,.215,1),wm(),900),treeL:M(tr(230,.60,2),wm(),7000,false),pine:M(pineGeo(2100,.27,3),wm(),900),pineL:M(pineGeo(230,.72,4),wm(),7000,false),bush:M(bu(1300,.105,5),wm(),700),bushL:M(bu(120,.33,6),wm(),4000,false),stone:M(rockGeo(3,'#c4aa8a',1),sm(),1400,false)};}
 export const signMat=map=>mat(/*glsl*/`varying vec2 vU;varying vec3 vW,vN;varying float vS;void main(){vU=uv;vec3 p=position;p.z+=sin(uTime*3.+p.x*1.6)*.05*(1.-uv.y);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vS=latShadow(w.xyz,uSun);gl_Position=projectionMatrix*viewMatrix*w;}`,/*glsl*/`
-uniform sampler2D uMap;varying vec2 vU;varying vec3 vW,vN;varying float vS;void main(){vec4 t=texture2D(uMap,gl_FrontFacing?vU:vec2(1.-vU.x,vU.y));if(t.a<.4)discard;vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 a=t.rgb*t.rgb;vec3 c=light(a,n,normalize(uEye-vW),.8,vS,1.)+a*.55;gl_FragColor=vec4(haze(c,vW),1.);}`,{uMap:{value:map}},{side:THREE.DoubleSide});
+uniform sampler2D uMap;varying vec2 vU;varying vec3 vW,vN;varying float vS;void main(){vec4 t=texture2D(uMap,gl_FrontFacing?vU:vec2(1.-vU.x,vU.y));if(t.a<.4)discard;vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 a=t.rgb*t.rgb;vec3 c=light(a,n,normalize(uEye-vW),.8,vS,1.)+a*.55;gl_FragColor=vec4(haze(c,vW),.75);}`,{uMap:{value:map}},{side:THREE.DoubleSide});
 export function bellGeo(){const pr=[[.0,.36],[.05,.355],[.10,.33],[.13,.27],[.145,.18],[.17,.08],[.225,.02],[.235,0],[.20,.0]].map(([x,y])=>new THREE.Vector2(x,y-.17));const g=new THREE.LatheGeometry(pr,20);const t=new THREE.TorusGeometry(.055,.016,6,14);t.translate(0,.23,0);const b=new THREE.SphereGeometry(.05,10,8);b.translate(0,-.19,0);const Y=col('#f0b028');return merge([paint(g,Y,.25),paint(t,col('#8a3b1c'),.6),paint(b,col('#c88716'),.3)]);}
 export function logGeo(){const p=[rod([-1.7,.24,0],[1.7,.27,0],.27,col('#6b4d33'),.95,14,.23)];for(let i=0;i<4;i++)p.push(rod([-1.2+i*.8,.3,0],[-1.15+i*.8,.62,.18*(i%2?1:-1)],.04,col('#5d432d'),.95,6));p.push(rod([-1.72,.24,0],[-1.7,.24,0],.262,col('#c39a68'),.9,14),rod([1.7,.27,0],[1.72,.27,0],.222,col('#c39a68'),.9,14));return merge(p);}
 export function gateGeo(){const W=col('#6d4a2c'),p=[];for(const s of[-1,1]){p.push(rod([s*1.95,-1.5,0],[s*1.9,4.7,0],.11,W,.9,8,.085),rod([s*1.95,.15,0],[s*1.3,-.4,.8],.05,W,.9,6));for(let i=0;i<3;i++){const t=new THREE.TorusGeometry(.115,.022,5,12);t.rotateX(1.57);t.translate(s*1.915,2.6+i*.07,0);p.push(paint(t,col('#c9b48a'),.9));}}p.push(rod([-2.35,4.45,0],[2.35,4.45,0],.10,W,.9,8));return merge(p);}

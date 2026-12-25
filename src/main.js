@@ -66,7 +66,7 @@ const INST={};
 function instOf(k,geo,mat,max){const a=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);for(let i=0;i<max;i++)a.setX(i,1);geo.setAttribute('aInst',a);const m=new THREE.InstancedMesh(geo,mat,max);m.count=0;m.frustumCulled=false;m.layers.enable(1);scene.add(m);INST[k]=m;return m;}
 async function boot(){
  ui.load(.04,'Dağ yontuluyor');await nextFrame();
- scene=new THREE.Scene();scene.matrixWorldAutoUpdate=true;cam=new THREE.PerspectiveCamera(80,1,.12,7000);cam.rotation.order='YXZ';
+ scene=new THREE.Scene();scene.matrixWorldAutoUpdate=true;cam=new THREE.PerspectiveCamera(64,1,.35,12000);cam.rotation.order='YXZ';
  U.uNoise.value=noiseTexture(512);path=new Path(seed);await nextFrame();
  ui.load(.16,'Ağaçlar dikiliyor');await nextFrame();const sm=M.scatterModels();
  terr=new Terrain(scene,path,sm);sky=makeSky();scene.add(sky);
@@ -75,7 +75,7 @@ async function boot(){
  const fur=solidMat({fur:1,vfx:'vC.rgb*=inst.x;'}),sol=solidMat({}),mov=solidMat({moving:true});
  instOf('sheep',M.sheepGeo(),fur,90);instOf('sheepB',M.sheepGeo('#2c2723'),fur,60);
  instOf('hiker0',M.hikerGeo('#d8d2c4','#7f3b34','#c8b27c'),sol,12);instOf('hiker1',M.hikerGeo('#9c2b2b','#2d3640','#1f2326'),sol,12);instOf('hiker2',M.hikerGeo('#e6e2d8','#5b4a7a','#3f7a5a'),sol,12);
- instOf('rock',M.rockGeo(8),sol,60);instOf('log',M.logGeo(),sol,20);instOf('bell',M.bellGeo(),solidMat({glow:.35}),110);
+ instOf('rock',M.rockGeo(8),sol,60);instOf('log',M.logGeo(),sol,20);instOf('bell',M.bellGeo(),solidMat({glow:.10}),110);
  ui.load(.66,'Bisiklet kuruluyor');await nextFrame();
  riv.mesh=new THREE.Group();const cols=[['#2a7fd0','#9a2420','#4a1013'],['#e0b020','#27508f','#1c335c'],['#ece8de','#3a3d42','#24262a'],['#2fae62','#d07a22','#7d4512'],['#c43bb0','#1f8a86','#135451']];cols.forEach((c,i)=>{const m=new THREE.Mesh(M.riderGeo(...c),mov);m.userData.v=i;m.visible=i===0;m.layers.enable(1);riv.mesh.add(m);});
  const wg=M.wheel(.345,.032,true,14);riv.w=[-.62,.56].map(z=>{const w=new THREE.Mesh(wg,mov);w.position.set(0,.36,z);w.layers.enable(1);riv.mesh.add(w);return w;});scene.add(riv.mesh);
@@ -93,7 +93,7 @@ let me,holder,birds,mote,last=0;
 // ---------- tema (yukarıdan aşağı değişen ışık)
 const tmp={};
 function applyTheme(i,k){const a=THEMES[i%THEMES.length];const C=(u,h,m=1)=>{const c=tmp[h]||(tmp[h]=new THREE.Color(h));u.value.r=lerp(u.value.r,c.r*m,k);u.value.g=lerp(u.value.g,c.g*m,k);u.value.b=lerp(u.value.b,c.b*m,k);};
- C(U.uSunCol,a.sun,a.sunI);C(U.uZen,a.zen);C(U.uHor,a.hor);C(U.uHazeN,a.hn);C(U.uHazeF,a.hf);C(U.uAmbU,a.au,a.auI);C(U.uAmbD,a.ad,a.adI);C(sky.material.uniforms.uCloud,a.cl,a.clI);U.uNight.value=lerp(U.uNight.value,a.night,k);
+ C(U.uSunCol,a.sun,a.sunI);C(U.uZen,a.zen);C(U.uHor,a.hor);C(U.uHazeN,a.hn);C(U.uHazeF,a.hf);C(U.uAmbU,a.au,a.auI);C(U.uDeep,a.dp);C(U.uAmbD,a.ad,a.adI);C(sky.material.uniforms.uCloud,a.cl,a.clI);U.uNight.value=lerp(U.uNight.value,a.night,k);
  const v=new THREE.Vector3(...a.dir).normalize();U.uSun.value.lerp(v,k).normalize();post.fin.uniforms.uExp.value=lerp(post.fin.uniforms.uExp.value,a.exp,k);}
 
 // ---------- puanlama
@@ -272,20 +272,20 @@ function camera(dt,t){
  cam.position.set(P.x-Math.sin(P.lean)*-.35,P.y+ey+N(T*1.3,7)*rgh*.016,-P.s);
  if(G.tumble>0){const q=1-G.tumble/G.tumble0;const e=1-(1-q)*(1-q);rx+=P.tr*e*(G.helm<0?7.5:6.28);rz+=P.tr*e*2.2*Math.sin(q*3.14);cam.position.y+=Math.sin(q*3.14)*1.4-(G.helm<0?e*.9:0);const h=pa.H(P.s,P.x)+.4;if(cam.position.y<h&&P.y>h-3)cam.position.y=h;}
  cam.quaternion.setFromEuler(e4.set(rx,ry-P.spin,rz));if(P.flip)cam.quaternion.multiply(q4.setFromAxisAngle(v4.set(1,0,0),P.flip));
- const asp=cam.aspect;const base=asp<1?94:asp<1.4?87:81;const fv=base+12*k*k+15*P.boost-P.charge*3;P.fov=lerp(P.fov||fv,fv,Math.min(1,dt*6));cam.fov=P.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ const asp=cam.aspect;const base=asp<1?84:asp<1.4?70:62;const fv=base+9*k*k+11*P.boost-P.charge*3;P.fov=lerp(P.fov||fv,fv,Math.min(1,dt*6));cam.fov=P.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
  // kokpit
  holder.quaternion.copy(cam.quaternion);ccam.quaternion.copy(cam.quaternion);ccam.updateMatrixWorld();
  const c=ck;const up=asp<1?.06:0;c.root.position.set(N(T*.5,13)*.004*rgh-P.lean*.03,-.415+up+.02-P.bob*.30+P.charge*.05+N(T*1.1,17)*.007*rgh+(P.air?-.03:0),-.66-P.boost*.02);c.root.rotation.set(.13-P.bob*.35+(P.air?.10:0),0,-P.lean*.22+N(T,21)*.006*rgh);
  c.steer.rotation.set(0,-P.steer*.20-angd(P.psi,P.phi)*.5+N(T*.8,23)*.012*rgh,0);c.wheel.rotation.x-=P.v*dt/.375;holder.visible=!(G.tumble>0&&G.helm<0&&G.tumble<1.2);
 }
 const latJS=(x,y,z)=>{const m=v=>Math.abs(((v+L*.5)%L+L)%L-L*.5);const X=m(x),Y=m(y),Z=m(z-ZO);const a=Math.max(Y,Z)-W0,b=Math.max(X,Z)-W0,c=Math.max(X,Y)-W0;return Math.min(a,b,c)-14;};
-function sunVis(){const s=U.uSun.value;let t=25,r=1;for(let i=0;i<14;i++){const d=latJS(P.x+s.x*t,P.y+4+s.y*t,-P.s+s.z*t);r=Math.min(r,.5+7*d/t);t+=clamp(d,12,140);if(r<0||t>620)break;}return sstep(0,1,r);}
+function sunVis(){const s=U.uSun.value;let t=25,r=1;for(let i=0;i<14;i++){const d=latJS(P.x+s.x*t,P.y+4+s.y*t,-P.s+s.z*t);r=Math.min(r,.5+7*d/t);t+=clamp(d,16,260);if(r<0||t>1100)break;}return sstep(0,1,r);}
 
 let scale=1,W=0,Hh=0;
 function resize(){W=innerWidth;Hh=innerHeight;const d=Math.min(devicePixelRatio||1,2)*(Q.has('scale')?+Q.get('scale'):scale);const w=Math.max(2,Math.round(W*d)),h=Math.max(2,Math.round(Hh*d));R.setPixelRatio(1);R.setSize(w,h,false);canvas.style.width=W+'px';canvas.style.height=Hh+'px';cam.aspect=ccam.aspect=W/Hh;ccam.fov=W/Hh<1?84:70;ccam.updateProjectionMatrix();post.size(w,h);}
 addEventListener('resize',()=>{if(post)resize();});
 let pcd=0,pbad=0,fT=0,fN=0,fMin=1,fps=0;
-function perf(dt){if(dt>.1)return;fT+=dt;fN++;fMin=Math.min(fMin,dt);if(fT>1.4){const a=fT/fN;fps=1/a;const hi=fMin<.0085;let ns=scale;pcd-=fT;if(a>1/55||(hi&&a>1/68&&scale>.8)){if(++pbad>1){ns=Math.max(.5,scale*.87);pcd=14;pbad=0;}}else{pbad=0;if(a<1/112&&scale<1&&pcd<0){ns=Math.min(1,scale*1.12);pcd=8;}}if(ns!==scale){scale=ns;resize();}fT=0;fN=0;fMin=1;}}
+function perf(dt){if(dt>.1)return;fT+=dt;fN++;fMin=Math.min(fMin,dt);if(fT>1.4){const a=fT/fN;fps=1/a;const hi=fMin<.0085;let ns=scale;pcd-=fT;if(a>1/55||(hi&&a>1/68&&scale>.8)){if(++pbad>1){ns=Math.max(.5,scale*.87);pcd=14;pbad=0;}}else{pbad=0;if(a<1/112&&scale<1&&pcd<0){ns=Math.min(1,scale*1.12);pcd=8;}}if(ns!==scale){scale=ns;city.q=ns<.8?.62:1;city.lf=0;resize();}fT=0;fN=0;fMin=1;}}
 
 function render(dt){
  const now=G.t;U.uTime.value=now;U.uEye.value.copy(cam.position);U.uVis.value=lerp(U.uVis.value,sunVis(),Math.min(1,dt*10+.02));

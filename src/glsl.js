@@ -2,15 +2,15 @@ import * as THREE from 'three';
 import {L,W0,RF,ZO} from './path.js';
 export const U={ // paylaşılan uniform'lar
  uSun:{value:new THREE.Vector3(-.42,.78,-.46).normalize()},uSunCol:{value:new THREE.Color(1,1,1)},uZen:{value:new THREE.Color()},uHor:{value:new THREE.Color()},
- uHazeN:{value:new THREE.Color()},uHazeF:{value:new THREE.Color()},uAmbU:{value:new THREE.Color()},uAmbD:{value:new THREE.Color()},uNight:{value:0},uTime:{value:0},
- uNoise:{value:null},uShadow:{value:null},uShMat:{value:new THREE.Matrix4()},uShOn:{value:1},uEye:{value:new THREE.Vector3()},uGround:{value:2500},uHazeK:{value:1/3700},uVis:{value:1}};
+ uHazeN:{value:new THREE.Color()},uHazeF:{value:new THREE.Color()},uDeep:{value:new THREE.Color()},uAmbU:{value:new THREE.Color()},uAmbD:{value:new THREE.Color()},uNight:{value:0},uTime:{value:0},
+ uNoise:{value:null},uShadow:{value:null},uShMat:{value:new THREE.Matrix4()},uShOn:{value:1},uEye:{value:new THREE.Vector3()},uGround:{value:7000},uHazeK:{value:1/5600},uVis:{value:1}};
 export const COMMON=/*glsl*/`
 precision highp float;precision highp sampler2D;
-uniform vec3 uSun,uSunCol,uZen,uHor,uHazeN,uHazeF,uAmbU,uAmbD,uEye;uniform float uNight,uTime,uShOn,uHazeK,uVis;uniform sampler2D uNoise,uShadow;uniform mat4 uShMat;
+uniform vec3 uDeep,uSun,uSunCol,uZen,uHor,uHazeN,uHazeF,uAmbU,uAmbD,uEye;uniform float uNight,uTime,uShOn,uHazeK,uVis;uniform sampler2D uNoise,uShadow;uniform mat4 uShMat;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-vec3 haze(vec3 c,vec3 wp){vec3 d=wp-uEye;float l=length(d);float t=exp(-l*uHazeK);float f=smoothstep(200.,3600.,l);vec3 h=mix(uHazeN,uHazeF,f);
- float s=pow(max(dot(d/max(l,1e-3),uSun),0.),6.);h+=uSunCol*s*.035;return mix(h,c,t);}
+vec3 haze(vec3 c,vec3 wp){vec3 d=wp-uEye;float l=length(d);float t=exp(-l*uHazeK);float f=smoothstep(400.,5600.,l);vec3 h=mix(uHazeN,uHazeF,f);
+ float s=pow(max(dot(d/max(l,1e-3),uSun),0.),6.);h+=uSunCol*s*.035;c=mix(c,c*vec3(.80,.93,1.22),smoothstep(300.,2600.,l)*.8);return mix(h,c,t);}
 #ifdef FS
 float shadowAt(vec3 wp,float bias){vec4 q=uShMat*vec4(wp,1.);vec3 p=q.xyz*.5+.5;if(uShOn<.5||p.x<.01||p.y<.01||p.x>.99||p.y>.99||p.z>1.)return 1.;
  float s=0.;float an=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<9;i++){float r=sqrt((float(i)+.5)/9.)*(2.1/2048.);float q=an+float(i)*2.39996;s+=step(p.z-bias,textureLod(uShadow,p.xy+vec2(cos(q),sin(q))*r,0.).r);}
@@ -18,7 +18,7 @@ float shadowAt(vec3 wp,float bias){vec4 q=uShMat*vec4(wp,1.);vec3 p=q.xyz*.5+.5;
 #endif
 vec3 sky(vec3 d){float t=clamp(d.y,0.,1.);return mix(uHor,uZen,pow(t,.55));}
 vec3 light(vec3 alb,vec3 n,vec3 v,float rough,float vis,float ao){
- float nl=max(dot(n,uSun),0.);vec3 amb=mix(uAmbD,uAmbU,n.y*.5+.5)*ao;
+ float nl=max(dot(n,uSun),0.);nl=mix(nl,smoothstep(.02,.50,nl)*.88,.55);vec3 amb=mix(uAmbD,uAmbU,n.y*.5+.5)*ao;
  vec3 h=normalize(uSun+v);float nh=max(dot(n,h),0.),nv=max(dot(n,v),0.);float a=rough*rough;float d=a*a/(3.14159*pow(nh*nh*(a*a-1.)+1.,2.)+1e-4);
  float fr=.04+.96*pow(1.-max(dot(h,v),0.),5.);float spec=min(d*fr*.25/(max(nl,nv)*.6+.4),6.);
  vec3 rr=reflect(-v,n);vec3 refl=mix(uAmbD*.6,sky(rr),smoothstep(-.25,.25,rr.y))*(.04+.6*pow(1.-nv,4.))*(1.-rough)*ao;
@@ -31,7 +31,7 @@ float lat(vec3 p){const float L=${L.toFixed(1)},w=${W0.toFixed(1)},r=${RF.toFixe
  float m=min(a,min(b,c));
  vec2 u=max(vec2(r-a,r-b),0.);float ab=max(r,min(a,b))-length(u);u=max(vec2(r-b,r-c),0.);float bc=max(r,min(b,c))-length(u);u=max(vec2(r-a,r-c),0.);float ac=max(r,min(a,c))-length(u);
  return min(m,min(ab,min(bc,ac)))-11.;}
-float latShadow(vec3 p,vec3 s){float t=25.,r=1.;for(int i=0;i<14;i++){float d=lat(p+s*t);r=min(r,.5+7.*d/t);t+=clamp(d,12.,140.);if(r<0.||t>620.)break;}r=clamp(r,0.,1.);return .17+.83*r*r*(3.-2.*r);}
+float latShadow(vec3 p,vec3 s){float t=25.,r=1.;for(int i=0;i<14;i++){float d=lat(p+s*t);r=min(r,.5+7.*d/t);t+=clamp(d,16.,260.);if(r<0.||t>1100.)break;}r=clamp(r,0.,1.);return .17+.83*r*r*(3.-2.*r);}
 `;
 export function mat(vs,fs,extra={},opt={}){return new THREE.ShaderMaterial({uniforms:{...U,...extra},vertexShader:COMMON+LATTICE+vs,fragmentShader:'#define FS\n'+COMMON+fs,...opt});}
 // ortak "katı" malzeme: köşe rengi + pürüzlülük
