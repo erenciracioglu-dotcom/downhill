@@ -11,6 +11,7 @@ You are on a mountain bike, on a thin ridge, inside an endless lattice of cities
 - **Pick a gate without stopping.** Three gates, three upgrades that last the run. One of them is always a mystery. It has been known to rain sheep.
 - **Crates in the workshop.** Spend the bells you collect on nine permanent parts. You find out what is inside when it opens.
 - **The light changes as you descend**, from midday to golden hour, dusk, a night city and dawn.
+- **There is a bottom.** It is a very long way down, and we will not say what is there.
 - **The same mountain for everyone each day**, or roll a new one whenever you like.
 
 | | |
@@ -48,6 +49,7 @@ It wants a proper graphics card. The game lowers its resolution by itself when t
 
 - `src/path.js`: the trail, the ridge and the height of the ground
 - `src/terrain.js`, `src/city.js`, `src/sky.js`, `src/models.js`: the world and everything in it
+- `src/street.js`: only matters if you make it all the way down
 - `src/main.js`: riding, tricks, scoring, camera and the order of events
 - `src/data.js`: gates, crates, missions and the light of each level
 - `src/post.js`, `src/fx.js`: the paint filter, sun shafts and mist, clouds, motion blur, birds and dust
@@ -58,4 +60,4 @@ Uses [three.js](https://threejs.org) (MIT, see `THIRD_PARTY.md`).
 
 ## Türkçe
 
-Sonsuz bir şehir kafesinin içinde, ince bir sırtın üstünde dağ bisikletiyle aşağı iniyorsun. Evler tavandan sarkıyor, bulutlar çok aşağıda. Tümsekten zıpla, takla at, virajda drift yap, kapılardan geçerek güç topla, çanlarla gizemli sandıkları aç. Oyun Türkçe ve İngilizce oynanır; dili menüden ya da L tuşuyla değiştirebilirsin.
+Sonsuz bir şehir kafesinin içinde, ince bir sırtın üstünde dağ bisikletiyle aşağı iniyorsun. Evler tavandan sarkıyor, bulutlar çok aşağıda. Tümsekten zıpla, takla at, virajda drift yap, kapılardan geçerek güç topla, çanlarla gizemli sandıkları aç. Aşağıda bir dip var ama çok uzakta, orada ne olduğunu söylemiyoruz. Oyun Türkçe ve İngilizce oynanır; dili menüden ya da L tuşuyla değiştirebilirsin.

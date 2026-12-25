@@ -35,4 +35,5 @@ export const THEMES=[
  {n:'ALTIN SAAT',sun:'#ffb766',sunI:3.3,zen:'#4a78b4',hor:'#f0cfae',hn:'#7d7682',hf:'#d3b3a4',dp:'#8a86a8',au:'#9fadcc',auI:.80,ad:'#6d5a50',adI:.42,cl:'#ffd9b0',clI:1.6,night:.12,dir:[-.72,.50,.30],exp:.68},
  {n:'ALACAKARANLIK',sun:'#ffb597',sunI:1.6,zen:'#2b3f7c',hor:'#d9a0a8',hn:'#545880',hf:'#8f7f9e',dp:'#54508c',au:'#8f97cc',auI:.95,ad:'#4e3f5c',adI:.5,cl:'#ff9f98',clI:1.0,night:.65,dir:[-.76,.42,.25],exp:.95},
  {n:'GECE ŞEHRİ',sun:'#9fbcff',sunI:.62,zen:'#050b22',hor:'#152748',hn:'#0f1930',hf:'#192c4e',dp:'#0c1c3c',au:'#4b67a8',auI:.27,ad:'#5a4636',adI:.42,cl:'#6d83b5',clI:.26,night:1,dir:[-.45,.80,.25],exp:1.3},
- {n:'ŞAFAK',sun:'#ffc9a6',sunI:2.3,zen:'#3d6fb4',hor:'#ffd3c0',hn:'#6d7ca3',hf:'#c3a9bd',dp:'#7a8cc0',au:'#93a8d6',auI:.7,ad:'#6a6470',adI:.45,cl:'#ffe6dc',clI:1.4,night:.25,dir:[-.65,.58,-.30],exp:.72}];
+ {n:'ŞAFAK',sun:'#ffc9a6',sunI:2.3,zen:'#3d6fb4',hor:'#ffd3c0',hn:'#6d7ca3',hf:'#c3a9bd',dp:'#7a8cc0',au:'#93a8d6',auI:.7,ad:'#6a6470',adI:.45,cl:'#ffe6dc',clI:1.4,night:.25,dir:[-.65,.58,-.30],exp:.72},
+ {n:'DİPTEKİ ŞEHİR',sun:'#ffe3b4',sunI:3.5,zen:'#2468c4',hor:'#bfe0f2',hn:'#6f93b8',hf:'#9fc2dc',dp:'#5d93c4',au:'#a3b9de',auI:1.25,ad:'#7d7362',adI:.55,cl:'#fff6ea',clI:1.3,night:.06,dir:[-.55,.66,.42],exp:.66}];

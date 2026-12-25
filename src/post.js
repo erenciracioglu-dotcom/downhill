@@ -25,7 +25,7 @@ void main(){float d=textureLod(tD,vUv,0.).r;vec4 q=uInv*vec4(vUv*2.-1.,min(d,.99
  gl_FragColor=vec4(S,T);}`});
   this.dn=mk(`uniform sampler2D tC;uniform vec2 uP;uniform float uTh;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i%2)*2.-1.,float(i/2)*2.-1.);c+=min(texture2D(tC,vUv+o*uP).rgb,vec3(8.));}c*=.25;float l=max(c.r,max(c.g,c.b));c*=smoothstep(uTh,uTh+.9,l);gl_FragColor=vec4(c,1.);}`,{tC:{value:null},uP:{value:new THREE.Vector2()},uTh:{value:.85}});
   this.bl=mk(`uniform sampler2D tC;uniform vec2 uP;void main(){vec3 c=texture2D(tC,vUv).rgb*.227;c+=(texture2D(tC,vUv+uP*1.385).rgb+texture2D(tC,vUv-uP*1.385).rgb)*.316;c+=(texture2D(tC,vUv+uP*3.23).rgb+texture2D(tC,vUv-uP*3.23).rgb)*.0702;gl_FragColor=vec4(c,1.);}`,{tC:{value:null},uP:{value:new THREE.Vector2()}});
-  this.cl=new THREE.ShaderMaterial({vertexShader:VS,uniforms:{...U,uInvVP:{value:null},uCloud:{value:null}},depthTest:false,depthWrite:false,fragmentShader:COMMON+CLOUD});
+  this.cl=new THREE.ShaderMaterial({vertexShader:VS,uniforms:{...U,uInvVP:{value:null},uCloud:{value:null},uC1:{value:new THREE.Vector4(-4300,520,2100,.64)},uC2:{value:new THREE.Vector4(2600,560,4200,.60)}},depthTest:false,depthWrite:false,fragmentShader:COMMON+CLOUD});
   this.bv=mk(`uniform sampler2D tC;uniform vec2 uP;void main(){gl_FragColor=texture2D(tC,vUv)*.30+(texture2D(tC,vUv+uP)+texture2D(tC,vUv-uP))*.24+(texture2D(tC,vUv+uP*2.)+texture2D(tC,vUv-uP*2.))*.11;}`,{tC:{value:null},uP:{value:new THREE.Vector2()}});
   this.fin=mk(/*glsl*/`uniform sampler2D tC,tB,tK;uniform vec2 uR,uC;uniform float uT,uSpd,uBoost,uHurt,uFlash,uExp,uSat,uGray;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}

@@ -8,7 +8,7 @@ export class UI{
  fail(e){$('load').hidden=false;$('lt').textContent=L('Açılamadı: ','Could not start: ')+(e&&e.message||e);}
  hideAll(){for(const k of['menu','over','pause'])$(k).hidden=true;$('pops').innerHTML='';}
  hud(v){$('hud').hidden=!v;}
- menu(s){this.hideAll();$('menu').hidden=false;$('mBest').textContent=s.best?L(`En iyi ${nf(s.best)} puan, ${nf(s.bestS)} m`,`Best ${nf(s.best)} points, ${nf(s.bestS)} m`):tt('İlk inişin. Dağ seni bekliyor.');this.miss($('mMiss'),s,[]);}
+ menu(s){this.hideAll();$('menu').hidden=false;$('mBest').textContent=s.best?L(`En iyi ${nf(s.best)} puan, ${nf(s.bestS)} m`,`Best ${nf(s.best)} points, ${nf(s.bestS)} m`)+(s.bottom?L(`. Dibi ${nf(s.bottom)} kez gördün`,`. Reached the bottom ${s.bottom>1?nf(s.bottom)+' times':'once'}`):''):tt('İlk inişin. Dağ seni bekliyor.');this.miss($('mMiss'),s,[]);}
  miss(el,s,done){el.innerHTML='';for(const id of s.miss){const m=MISSIONS[id];const li=document.createElement('li');li.innerHTML=`<span></span><b>${m.r} ${tt('çan')}</b>`;li.firstChild.textContent=tt(m.t);if(done.includes(id))li.className='ok';el.append(li);}}
  set(id,v){if(this.c[id]!==v){this.c[id]=v;$(id).textContent=v;}}
  tick(o){this.set('spd',String(Math.round(o.v)));this.set('score',nf(o.score));this.set('dist',nf(o.s)+' m');this.set('mult','×'+o.mult);const m=$('combo');m.classList.toggle('on',o.comboT>0);$('ctime').style.transform=`scaleX(${o.comboT})`;m.style.setProperty('--h',Math.min(1,(o.mult-1)/7));
@@ -31,7 +31,7 @@ export class UI{
  pause(v){$('pause').hidden=!v;}
  over(o,s){this.hideAll();$('over').hidden=false;$('help').hidden=true;$('oWhy').textContent=tt(o.why);$('oScore').textContent=nf(o.score);$('oRec').hidden=!o.nb;const st=o.stat;
   $('oStat').innerHTML='';for(const[a,b]of[['Mesafe',nf(o.s)+' m'+(o.ns?L(' (rekor)',' (record)'):'')],['En yüksek hız',nf(st.maxV*3.6)+' '+tt('km/s')],['En uzun uçuş',d1(st.air)+L(' sn',' s')],['Yakın geçiş',st.near],['Takla ve 360',st.flip],['Toplanan çan',o.bells]]){const r=document.createElement('div');const x=document.createElement('span'),y=document.createElement('b');x.textContent=tt(a);y.textContent=b;r.append(x,y);$('oStat').append(r);}
-  this.lo=o;this.miss($('oMiss'),s,[]);const d=s.bestS-o.s;$('oNear').textContent=o.ns?tt('Bu dağda kimse bu kadar inmedi.'):d<250?L(`Rekoruna yalnız ${nf(d)} m kalmıştı.`,`Only ${nf(d)} m short of your record.`):L(`Rekorun ${nf(s.bestS)} m.`,`Your record is ${nf(s.bestS)} m.`);this.shop(s);}
+  this.lo=o;this.miss($('oMiss'),s,[]);const d=s.bestS-o.s;$('oNear').textContent=o.s>9700?tt('Dibe vardın. Şehir hâlâ devam ediyor.'):o.ns?tt('Bu dağda kimse bu kadar inmedi.'):d<250?L(`Rekoruna yalnız ${nf(d)} m kalmıştı.`,`Only ${nf(d)} m short of your record.`):L(`Rekorun ${nf(s.bestS)} m.`,`Your record is ${nf(s.bestS)} m.`);this.shop(s);}
  shop(s){this.revealing=false;const it=SHOP[s.shop],w=$('crate');$('wBells').textContent=nf(s.bells);$('own').textContent=SHOP.slice(0,s.shop).map(x=>x.i).join(' ');
   $('crBox').hidden=false;$('crOpen').hidden=true;w.classList.remove('open','shake');
   if(!it){$('crT').textContent=tt('Atölye boşaldı. Artık efsanesin.');$('crBar').style.transform='scaleX(1)';$('bBuy').hidden=true;return;}

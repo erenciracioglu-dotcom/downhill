@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import {clamp,lerp,sstep,rng,noise,hash2} from './util.js';
 import {mat,solidMat} from './glsl.js';
+import {BOT} from './path.js';
 const CL=48;
 const OFF=(()=>{const a=[0];let x=0;const push=(to,st)=>{while(x<to-1e-6){x+=st;a.push(x);}};push(4.2,.35);push(13,.8);push(42,2.4);push(160,9.8);push(720,50);push(2100,230);return[...a.slice(1).reverse().map(v=>-v),...a];})();
 const NC=OFF.length;
-const terrMat=()=>mat(/*glsl*/`
+const terrMat=(cityOn)=>mat(/*glsl*/`
 attribute vec4 aD;varying vec3 vN,vW;varying vec4 vD;varying float vS;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;vD=aD;vS=latShadow(w.xyz+vec3(0.,4.,0.),uSun);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,/*glsl*/`
 varying vec3 vN,vW;varying vec4 vD;varying float vS;
@@ -43,6 +44,17 @@ void main(){vec3 n=normalize(vN);vec3 v=normalize(uEye-vW);float dist=length(uEy
  float dm=dirt*(1.-smoothstep(12.,22.,ad))*(1.-rockM*.6);a=mix(a,dc,dm);
  a=mix(a,(fo.y<.5?vec3(.62,.60,.52):fo.y<.78?vec3(.62,.42,.04):vec3(.50,.20,.34)),fl*(1.-dm)*(1.-rockM)*(1.-forest)*smoothstep(150.,60.,dist)*smoothstep(3.,9.,dist)*.9);
  n=normalize(n+bn*(1.-forest*.5)*clamp(dot(n,uSun)*2.-.25,.08,1.));
+${cityOn?/*glsl*/` if(vD.w>.01){ // arnavut kaldırımı
+  float al=vW.z;vec2 q=vec2(d/.36,al/.25);float rw=floor(q.y);q.x+=.5*mod(rw,2.)+h11(rw)*.3;vec2 id=floor(q),f=abs(fract(q)-.5);vec2 fw=fwidth(q);float dt=1.-smoothstep(.25,.9,max(fw.x,fw.y));float gr=smoothstep(.36,.46,max(f.x,f.y+.02))*dt;float hs=h21(id);
+  vec3 st=mix(vec3(.165,.140,.115),vec3(.30,.255,.200),smoothstep(.3,.7,n1.g*.6+n2.r*.4));st*=mix(1.,.74+.52*hs,dt);st=mix(st,st*vec3(.80,.90,1.08),smoothstep(.45,.65,n0.g+n1.r*.3-.15));
+  float mid=smoothstep(.95,.85,ad);vec2 q2=vec2(d/.62,al/.95);q2.x+=.5*mod(floor(q2.y),2.);vec2 f2=abs(fract(q2)-.5);vec3 fs=vec3(.345,.300,.235)*(.84+.3*h21(floor(q2)))*(.9+.2*n2.g);float g2=smoothstep(.45,.485,max(f2.x,f2.y))*dt;st=mix(st,fs,mid);gr=mix(gr,g2,mid);
+  st*=1.-.42*gr;st=mix(st,vec3(.075,.120,.035),gr*smoothstep(.45,.65,n1.r)*.7*(1.-mid));
+  float cb=smoothstep(w-.78,w-.70,ad);st=mix(st,vec3(.36,.315,.25)*(.85+.25*h11(floor(al/1.1)+3.)),cb);st*=1.-.4*smoothstep(.10,.0,abs(ad-w+.80));
+  float sr=clamp(vD.z,0.,1.);if(sr>.02){float y=vW.y/.17;float fy=fract(y),fs2=fwidth(y);float rs=smoothstep(.42,.30,fy)*(1.-smoothstep(.4,1.2,fs2));st=mix(st,mix(vec3(.38,.335,.265),vec3(.15,.13,.115),rs)*(.88+.24*h21(vec2(floor(y),floor(d/.9)))),smoothstep(.1,.5,sr));}
+  float pk=smoothstep(.02,.3,-vD.z)*step(ad,2.05);if(pk>0.){float bx=al/.32;float pg=smoothstep(.42,.48,abs(fract(bx)-.5));st=mix(st,mix(vec3(.42,.255,.13),vec3(.30,.17,.085),h11(floor(bx)))*(.85+.3*n3.g)*(1.-.6*pg),pk);}
+  st=mix(st,mix(vec3(.17,.15,.12),grass,max(smoothstep(.45,.6,n1.g),smoothstep(-2.,8.,vW.z+9700.))),smoothstep(w+.2,w+2.,ad));
+  a=mix(a,st,vD.w);n=normalize(mix(n,normalize(vN),vD.w));}
+`:''}
  float vis=vS*shadowAt(vW,.0009);
  float ao=.72+.28*smoothstep(.2,.9,ny);ao*=mix(1.,.55+.6*n2.g,forest);
  // çimde ışık sızması
@@ -50,7 +62,7 @@ void main(){vec3 n=normalize(vN);vec3 v=normalize(uEye-vW);float dist=length(uEy
  vec3 c=light(a,n,v,.92,vis,ao)+a*uSunCol*tr*.5*vis;
  gl_FragColor=vec4(haze(c,vW),1.);}`);
 export class Terrain{
- constructor(scene,path,models){this.scene=scene;this.path=path;this.models=models;this.mat=terrMat();this.chunks=new Map();this.jobs=[];this.dirty=true;
+ constructor(scene,path,models){this.scene=scene;this.path=path;this.models=models;this.mat=terrMat(false);this.matC=terrMat(true);this.chunks=new Map();this.jobs=[];this.dirty=true;
   const idx={};this.idx=idx;for(const rows of[96,24,8]){const I=[];for(let r=0;r<rows;r++)for(let c=0;c<NC-1;c++){const a=r*NC+c,b=a+1,e=a+NC,f=e+1;I.push(a,b,e,b,f,e);}idx[rows]=new THREE.BufferAttribute(new Uint32Array(I),1);}
   this.grass=makeGrass();scene.add(this.grass);
   this.inst={};for(const k of Object.keys(models)){const m=models[k];const g=m.geo;const im=new THREE.InstancedMesh(g,m.mat,m.max);im.count=0;im.frustumCulled=false;const a=new THREE.InstancedBufferAttribute(new Float32Array(m.max*4),4);g.setAttribute('aInst',a);if(m.shadow)im.layers.enable(1);scene.add(im);this.inst[k]=im;}}
@@ -73,21 +85,22 @@ export class Terrain{
   const pos=new Float32Array(R*NC*3),nor=new Float32Array(R*NC*3),aD=new Float32Array(R*NC*4);
   for(let r=0;r<R;r++){const s=s0+r*st,cs=P.at(P.C,Math.max(s,0)),w=P.at(P.W,Math.max(s,0));
    const worn=clamp(sstep(1.2,3,w)*.8+sstep(.012,.024,Math.abs(P.at(P.K,Math.max(s,0))))*.6+P.gz(s)*.1+P.at(P.kf,Math.max(s,0))*.2);
+   const cz=P.at(P.cz,Math.max(s,0)),stq=P.at(P.st,Math.max(s,0)),kf=P.at(P.kf,Math.max(s,0));
    for(let c=0;c<NC;c++){const i=(r+1)*NC+c,o=r*NC+c,cl=c>0?c-1:0,cr=c<NC-1?c+1:c;
     // x-yönü türev, sonra z-yönü (kaymış ızgara düzeltmesi)
     const dHx=(Hh[(r+1)*NC+cr]-Hh[(r+1)*NC+cl])/(Xx[(r+1)*NC+cr]-Xx[(r+1)*NC+cl]);
     const dX=(Xx[i+NC]-Xx[i-NC]),dHs=((Hh[i+NC]-Hh[i-NC])-dHx*dX)/(2*st);
     const l=1/Math.sqrt(1+dHx*dHx+dHs*dHs);
     pos[o*3]=Xx[i]-cx;pos[o*3+1]=Hh[i]-cy;pos[o*3+2]=-(s-s0);nor[o*3]=-dHx*l;nor[o*3+1]=l;nor[o*3+2]=dHs*l;
-    aD[o*4]=OFF[c]*cs;aD[o*4+1]=w;aD[o*4+2]=worn;}}
+    aD[o*4]=OFF[c]*cs;aD[o*4+1]=w;aD[o*4+2]=cz>.5?(kf>.01?-kf:stq):worn;aD[o*4+3]=cz;}}
   yield;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aD',new THREE.BufferAttribute(aD,4));g.setIndex(this.idx[rows]);g.computeBoundingSphere();
-  const m=new THREE.Mesh(g,this.mat);m.position.set(cx,cy,-s0);
+  const m=new THREE.Mesh(g,(k+1)*CL>BOT-40?this.matC:this.mat);m.position.set(cx,cy,-s0);
   const old=this.chunks.get(k);const ch=old||{k};if(old){this.scene.remove(old.mesh);old.mesh.geometry.dispose();}
   ch.mesh=m;ch.rows=rows;this.chunks.set(k,ch);this.scene.add(m);this.dirty=true;
   if(scat){yield;ch.sc=this.scatter(k);this.dirty=true;}
   if(grass&&!ch.grass){const it=this.growGrass(k);let q;while(!(q=it.next()).done)yield;ch.grass=q.value;this.dirty=true;}}
- scatter(k){const P=this.path,r=rng(P.seed*131+k*977+5),out={tree:[],pine:[],bush:[],stone:[]};if(k<0)return out;
+ scatter(k){const P=this.path,r=rng(P.seed*131+k*977+5),out={tree:[],pine:[],bush:[],stone:[]};if(k<0||(k+1)*CL>BOT-20)return out;
   const add=(t,s,x,y,sc,ry)=>out[t].push(x,y,-s,sc,ry,r());
   const n=230;for(let i=0;i<n;i++){const s=(k+r())*CL,sd=r()<.5?-1:1;const W=P.at(sd<0?P.WL:P.WR,s),wa=P.at(sd<0?P.wl:P.wr,s);const u=r();const off=W+3+(wa>.2?16:0)+u*u*330;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);
    if(P.gz(s)>0&&off<30)continue;
@@ -99,7 +112,7 @@ export class Terrain{
   // duvar dibi ve uçurum kenarı çalıları
   for(let i=0;i<16;i++){const s=(k+r())*CL,sd=r()<.5?-1:1;const W=P.at(sd<0?P.WL:P.WR,s);if(P.gz(s)>0)continue;const off=W+1.5+r()*4;if(off<4)continue;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);if(noise(x/12,s/12)<.5)continue;add('bush',s,x,P.H(s,x)-.2,.35+r()*.5,r()*6.28);}
   return out;}
- *growGrass(k){const P=this.path,r=rng(P.seed*17+k*31+9),A=[];if(k<0)return new Float32Array(0);const s0=k*CL,x0=P.at(P.X,Math.max(0,s0)),y0=P.lineY(s0);
+ *growGrass(k){const P=this.path,r=rng(P.seed*17+k*31+9),A=[];if(k<0||(k+1)*CL>BOT-6)return new Float32Array(0);const s0=k*CL,x0=P.at(P.X,Math.max(0,s0)),y0=P.lineY(s0);
   for(let i=0;i<17000;i++){const s=(k+r())*CL,w=P.at(P.W,s),sd=r()<.5?-1:1,off=w*.86+Math.pow(r(),1.45)*15;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);
    const pat=noise(x*.9,s*.9);if(off<w+.6&&pat<.55)continue;const y=P.H(s,x),yy=P.H(s,x+.5*sd);if(Math.abs(yy-y)>.55||Math.abs(P.H(s,x-.5*sd)-y)>.55)continue;
    const fl=r()<.018*sstep(.45,.7,noise(x/14,s/14))*2.2?1+(r()<.3?1:0):0;
@@ -108,7 +121,7 @@ export class Terrain{
  rebuild(s){const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
   const cnt={};for(const k in this.inst)cnt[k]=0;
   const put=(k,x,y,z,sz,ry,h,sy=1)=>{const im=this.inst[k];if(!im||cnt[k]>=im.instanceMatrix.count)return;e.set(0,ry,0);q.setFromEuler(e);v.set(x,y,z);sc.set(sz,sz*sy,sz);m4.compose(v,q,sc);const i=cnt[k]++;m4.toArray(im.instanceMatrix.array,i*16);im.geometry.attributes.aInst.setXYZW(i,h,0,0,0);};
-  for(const c of this.chunks.values()){if(!c.sc)continue;const near=c.k*CL-s<125;
+  for(const c of this.chunks.values()){if(!c.sc)continue;const near=c.k*CL-s<96;
    for(const t of['tree','pine','bush'])for(let a=c.sc[t],i=0;i<a.length;i+=6)put(near?t:(t+'L'),a[i],a[i+1],a[i+2],a[i+3],a[i+4],a[i+5],.85+a[i+5]*.4);
    if(c.k*CL-s<140)for(let a=c.sc.stone,i=0;i<a.length;i+=6)put('stone',a[i],a[i+1],a[i+2],a[i+3],a[i+4],a[i+5],.6+a[i+5]*.4);}
   for(const k of['tree','treeL','pine','pineL','bush','bushL','stone']){const im=this.inst[k];if(!im)continue;im.count=cnt[k];im.instanceMatrix.needsUpdate=true;im.geometry.attributes.aInst.needsUpdate=true;}

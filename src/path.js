@@ -1,6 +1,7 @@
 import {clamp,lerp,sstep,rng,noise} from './util.js';
 export const L=1900,W0=145,RF=230;                 // lattice period, beam half width, arch radius
-export const LEN=30000;
+export const LEN=60000;
+export const C0=8600,C1=8900,BOT=9700,FSL=.12; // bulutun başı, sonu, dipteki şehrin kapısı, şehir sokaklarının ortalama eğimi
 export const P0=1.84,X0=-.25*L,ZO=(P0-1)*L;
 export const SEG=2;                                // samples per metre
 const GATE0=620,GATED=860;
@@ -9,27 +10,29 @@ export class Path{
  constructor(seed){
   this.seed=seed;const r=rng(seed),n=LEN*SEG+400;this.n=n;
   const F=()=>new Float32Array(n);
-  this.X=new Float64Array(n);this.Y=new Float64Array(n);this.DX=F();this.K=F();this.W=F();this.WL=F();this.WR=F();this.wl=F();this.wr=F();this.kick=F();this.dip=F();this.C=F();this.kf=F();
+  this.X=new Float64Array(n);this.Y=new Float64Array(n);this.DX=F();this.K=F();this.W=F();this.WL=F();this.WR=F();this.wl=F();this.wr=F();this.kick=F();this.dip=F();this.C=F();this.kf=F();this.cz=F();this.st=F();
   const o=Array.from({length:12},()=>r()*200),p1=r()*6.28,p2=r()*6.28,p3=r()*6.28;
   this.o=o;this.features=[];this.obs=[];this.bells=[];
   const gz=s=>{const i=Math.round((s-GATE0)/GATED);if(i<0)return 0;return 1-sstep(38,75,Math.abs(s-gateS(i)));}; // gate zone
   this.gz=gz;
-  let y=null;
+  let y=null;const rs=rng(seed*3+11);let sm=0,sn=60,sq=0; // merdivenler
   for(let i=0;i<n;i++){const s=i/SEG,g=gz(s),st=sstep(20,220,s);
    const e=(.25+.95*sstep(.3,.7,noise(s/230+o[0],3)))*(1-g)*(.45+.55*st);
    this.X[i]=X0+42*Math.sin(s/95+p1+1.1*noise(s/260+o[1],7))+10*e*Math.sin(s/30+p2+1.1*noise(s/170+o[2],9))+(1-st)*-10;
    const p=s/L+P0,ref=L*(1.682-p)/2;if(y===null)y=ref;
-   if(i===0)this.fz=.55;this.fz+=1/SEG/(150+130*noise(s/400+o[3],1));if(this.fz>=1)this.fz-=1;const fz=this.fz,saw=fz<.07?lerp(.33,.72,sstep(0,.07,fz)):lerp(.72,.33,(fz-.07)/.93);const sl=-lerp(saw,.5,g*.75)-.045*(noise(s/42+o[3],1)-.5);y+=sl/SEG;y+=(ref-y)*.003;this.Y[i]=y;
+   if(i===0)this.fz=.55;this.fz+=1/SEG/(150+130*noise(s/400+o[3],1));if(this.fz>=1)this.fz-=1;const fz=this.fz,saw=fz<.07?lerp(.33,.72,sstep(0,.07,fz)):lerp(.72,.33,(fz-.07)/.93);let sl=-lerp(saw,.5,g*.75)-.045*(noise(s/42+o[3],1)-.5);const cz=sstep(BOT-30,BOT-2,s);this.cz[i]=cz;
+   if(s>BOT){if(s>BOT+sn){if(sq){sq=0;sn=s-BOT+42+rs()*52;}else if(gz(s)===0&&gz(s+26)===0){sq=1;sn=s-BOT+11+rs()*13;}}sm+=(sq-sm)*.16;this.st[i]=sm;}
+   if(s>=BOT&&this.YB===undefined)this.YB=y;if(cz>0)sl=lerp(sl,-(.035+.40*sm),sstep(BOT-26,BOT+12,s));y+=sl/SEG;y+=((s>BOT?this.YB-FSL*(s-BOT):ref)-y)*(s>BOT?.006:.003);this.Y[i]=y;
    const wm=10*(1-sstep(350,800,s));this.WL[i]=lerp(wm+5+16*Math.pow(noise(s/130+o[4],2),1.5)*(1-.4*sstep(2500,9000,s)),17,g);
    this.WR[i]=lerp(wm+5+16*Math.pow(noise(s/120+o[5],4),1.5)*(1-.4*sstep(2500,9000,s)),17,g);
    const a=sstep(.62,.7,noise(s/150+o[6],5))*(1-g)*sstep(180,260,s),b=sstep(.62,.7,noise(s/150+o[7],6))*(1-g)*sstep(180,260,s);
-   this.wl[i]=a>=b?a:0;this.wr[i]=b>a?b:0;
+   const cq=1-sstep(BOT-170,BOT-110,s);this.wl[i]=(a>=b?a:0)*cq;this.wr[i]=(b>a?b:0)*cq;if(cz>0){this.WL[i]=lerp(this.WL[i],70,cz);this.WR[i]=lerp(this.WR[i],70,cz);}
   }
   // iki duvar arasındaki ani geçişleri yumuşat
   for(const w of[this.wl,this.wr]){for(let k=0;k<2;k++){let a=0;for(let i=0;i<n;i++){a+=(w[i]-a)*.09;w[i]=a;}for(let i=n-1;i>=0;i--){a+=(w[i]-a)*.09;w[i]=a;}}}
   for(let i=1;i<n-1;i++){this.DX[i]=(this.X[i+1]-this.X[i-1])*SEG/2;}this.DX[0]=this.DX[1];this.DX[n-1]=this.DX[n-2];
   for(let i=1;i<n-1;i++){const c=1/Math.sqrt(1+this.DX[i]**2);this.C[i]=c;this.K[i]=(this.DX[i+1]-this.DX[i-1])*SEG/2*c*c*c;}this.C[0]=this.C[1];this.C[n-1]=this.C[n-2];
-  for(let i=0;i<n;i++){const s=i/SEG;this.W[i]=.42+.38*noise(s/40+o[8],8)+.85*sstep(.008,.024,Math.abs(this.K[i]))+.85*sstep(.62,.78,noise(s/90+o[9],8))+gz(s)*.8;}
+  for(let i=0;i<n;i++){const s=i/SEG;this.W[i]=.42+.38*noise(s/40+o[8],8)+.85*sstep(.008,.024,Math.abs(this.K[i]))+.85*sstep(.62,.78,noise(s/90+o[9],8))+gz(s)*.8;if(s>BOT-40){const cz=this.cz[i];const wc=lerp(4.3+1.9*noise(s/70+o[8],3)+6*sstep(.66,.76,noise(s/170+o[9],5)),8.6,sstep(0,.8,gz(s)));this.W[i]=lerp(this.W[i],wc,Math.max(cz,sstep(BOT-14,BOT,s)));}}
   this.layout(r,gz);
  }
  at(A,s){const f=clamp(s*SEG,0,this.n-2),i=f|0;return A[i]+(A[i+1]-A[i])*(f-i);}
@@ -40,12 +43,16 @@ export class Path{
     s+=20;continue;}
    const dif=clamp(s/6000);
    let pool=['kick','kick','roll','sheep','rocks','bellrun','hikers','bellrun'];if(s>450)pool.push('drop','logs','kick','sheep');if(s>1300)pool.push('canyon','canyon','rocks','logs','drop');
+   const inC=s>C0-50&&s<C1,inG=s>BOT-130&&s<BOT+70;if(s>C1)pool=pool.filter(q=>q!=='canyon');if(s>BOT){pool=['kick','kick','sheep','rocks','rocks','bellrun','bellrun','hikers','logs','sheep','roll'];}
+   if(inC||inG){this.f_bellrun(s,r);this.features.push({t:'bellrun',s});s+=inC?20:40;continue;}
    if(s<100)pool=['bellrun'];else if(s<200)pool=['kick'];else if(s<300)pool=['sheep'];
    let t=pick(pool);if(t===last)t=pick(pool);last=t;
-   if(t==='kick'||t==='canyon'||t==='drop'||t==='roll'){let b=s,bk=9;for(let q=s;q<s+45;q+=3){let k=0;for(let u=-10;u<=22;u+=4)k=Math.max(k,Math.abs(this.at(this.K,q+u)));if(k<bk&&gz(q+40)===0){bk=k;b=q;}}s=b;}
+   if(t==='kick'||t==='canyon'||t==='drop'||t==='roll'){let b=s,bk=9;for(let q=s;q<s+45;q+=3){let k=0;for(let u=-10;u<=22;u+=4)k=Math.max(k,Math.abs(this.at(this.K,q+u)));if(s>BOT)k+=20*Math.max(this.at(this.st,q-9),this.at(this.st,q),this.at(this.st,q+6));if(k<bk&&gz(q+40)===0){bk=k;b=q;}}s=b;}
    this['f_'+t](s,r,dif);this.features.push({t,s});
-   s+=({kick:62,roll:58,sheep:48,rocks:46,bellrun:34,hikers:26,drop:66,logs:44,canyon:92})[t]+r()*lerp(38,16,dif);
+   s+=({kick:62,roll:58,sheep:48,rocks:46,bellrun:34,hikers:26,drop:66,logs:44,canyon:92})[t]+r()*lerp(38,16,dif)+(s>BOT?12:0);
   }
+  for(let i=0;i<54;i++){const sd=i%2?1:-1;this.obs.push({t:'hiker',s:BOT+7+i*1.7+r()*.8,d:sd*(this.at(this.W,BOT+7+i*1.7)-.75-r()*.5),r:.3,h:1.7,ph:r()*6,v:Math.floor(r()*3)});}
+  for(const o of this.obs)if(o.s>BOT){o.c=1;if(o.t==='rock')o.d*=1.9;else if(o.t==='sheep'){const w=this.at(this.W,o.s)-.7;o.d=clamp(o.d*.6,-w,w);}}
   this.obs.sort((a,b)=>a.s-b.s);this.bells.sort((a,b)=>a.s-b.s);
  }
  _add(A,s0,s1,f){for(let i=Math.max(0,Math.floor(s0*SEG));i<=s1*SEG&&i<this.n;i++)A[i]+=f(i/SEG);}
@@ -83,8 +90,10 @@ export class Path{
    const cl=sstep(.45,.6,noise(s/70+(L_?11:150),6.5));y-=cl*(10+16*noise(s/33,1))*sstep(1.5+2.5*noise(s/6,3),5+2.5*noise(s/6,3),q);
    y+=(noise(x/27+5,s/27)-.5)*24*sstep(5,45,q)+(noise(x/95+9,s/95)-.5)*110*sstep(25,190,q);
   }
+  const cz=g(this.cz);if(cz>0){let yc=g(this.Y);const kk=g(this.kick);if(kk!==0&&ad<4)yc+=kk*(1-sstep(1.7,2.1,ad));yc+=.10*sstep(w-.75,w-.6,ad)-9*sstep(56,80,ad);y=lerp(y,yc,cz);}
   const dp=g(this.dip);if(dp>0)y-=dp*(34+8*noise(x/4,s/4));
   return y;}
  trailY(s){return this.H(s,this.at(this.X,s));}
+ floorY(s){return s<BOT?this.YB:this.YB-FSL*(s-BOT);}
  lineY(s){return this.at(this.Y,s);}
 }

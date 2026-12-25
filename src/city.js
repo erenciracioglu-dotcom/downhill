@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {rng,clamp} from './util.js';
-import {L,W0,RF,ZO} from './path.js';
+import {L,W0,RF,ZO,BOT,FSL} from './path.js';
 import {mat} from './glsl.js';
 // Kafes yüzeyi ~96 m'lik mahalle karolarıyla döşenir. Bir kirişin eninde ~25 bina: devasalık hissi buradan gelir.
 const D0=W0+RF,LEN_=L/2-D0,NU=Math.max(1,Math.round(LEN_/96)),NV=3,TU=LEN_/NU,TV=W0*2/NV,NARC=4,KINDS=10;
@@ -109,13 +109,15 @@ export class City{
   // --- geometriler [lod][tür]; son tür köşe dolgusu
   const cap=[90,420,1500,2600,9000];this.cap=cap;for(let l=0;l<5;l++)for(let k=0;k<=KINDS;k++){let g;if(l>2&&k<KINDS&&k%3){this.im.push(null);continue;}if(k<KINDS)g=build(layout(17+k*31,k,TU,TV),l,flatSlab(TU,TV));else{const ins=(x,z)=>Math.hypot(RF/2-x,RF/2-z)>RF+9&&x>-RF/2+4&&z>-RF/2+4;const li=layout(777,0,RF,RF,ins).map(b=>({...b,x:b.x+RF/2,z:b.z+RF/2,a:Math.min(b.a,8),b:Math.min(b.b,8)}));g=build(li,l,webSlab);}
    const m=new THREE.InstancedMesh(g,this.mat,cap[l]);m.count=0;m.frustumCulled=false;m.renderOrder=-l;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);this.im.push(m);}
+  // dipteki şehrin zemini: karoların altındaki sokak düzlemi
+  {const g=new THREE.PlaneGeometry(1,1,1,24);g.rotateX(-Math.PI/2);this.fu={uYB:{value:0}};this.fm=new THREE.Mesh(g,mat(`uniform float uYB;varying vec3 vW;void main(){vec3 p=vec3(position.x*11000.+uEye.x,0.,position.z*11000.+uEye.z);p.y=uYB-${FSL.toFixed(3)}*max(-p.z-${BOT.toFixed(1)},0.)-5.;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,`varying vec3 vW;void main(){vec4 a=texture2D(uNoise,vW.xz*.004),b=texture2D(uNoise,vW.xz*.021);vec3 c=mix(vec3(.24,.22,.18),vec3(.38,.33,.25),b.g);c=mix(c,vec3(.060,.125,.030),smoothstep(.48,.58,a.r*.6+b.r*.4));vec3 v=normalize(uEye-vW);gl_FragColor=vec4(haze(light(c,vec3(0.,1.,0.),v,.95,1.,.8),vW),1.);}`,this.fu));this.fm.frustumCulled=false;this.fm.visible=false;this.fm.renderOrder=-8;scene.add(this.fm);}
   this.pm=new THREE.Matrix4();this.lp=new THREE.Vector3(1e9);this.ld=new THREE.Vector3();this.cd=new THREE.Vector3();this.lf=0;this.st=[0,0,0,0];}
  // karo listesi yalnız kamera yeterince hareket edince yenilenir; görüş konisi paylı tutulur
- update(cam){const e=cam.position;cam.getWorldDirection(this.cd);if(e.distanceToSquared(this.lp)<64&&this.cd.dot(this.ld)>.9986&&Math.abs(cam.fov-this.lf)<2.5)return;this.lp.copy(e);this.ld.copy(this.cd);this.lf=cam.fov;
+ update(cam,P,floor=false){const e=cam.position;if(floor!==this.fl0||P!==this.P0){this.fl0=floor;this.P0=P;this.lf=0;}this.fm.visible=floor;if(floor)this.fu.uYB.value=P.YB;cam.getWorldDirection(this.cd);if(e.distanceToSquared(this.lp)<64&&this.cd.dot(this.ld)>.9986&&Math.abs(cam.fov-this.lf)<2.5)return;this.lp.copy(e);this.ld.copy(this.cd);this.lf=cam.fov;
   const d=this.cd,th=Math.tan(cam.fov*.00872665)*Math.hypot(1,cam.aspect),cA=Math.cos(Math.min(1.5,Math.atan(th)+.07)),sA=Math.sqrt(1-cA*cA);
   const R=4,cx=Math.round(e.x/L),cy=Math.round(e.y/L),cz=Math.round((e.z-ZO)/L),n=new Int32Array(this.im.length),TM=this.TM,TC=this.TC,nT=this.nT,T=this.T;
   const nodes=[];const cone=(x,y,z,r)=>{const a=x*d.x+y*d.y+z*d.z;if(a<-r)return false;const q=Math.sqrt(Math.max(x*x+y*y+z*z-a*a,0));return q*cA-a*sA<r;};
-  for(let i=-R;i<=R;i++)for(let j=-3;j<=3;j++)for(let k=-R;k<=R;k++){const X=(cx+i)*L-e.x,Y=(cy+j)*L-e.y,Z=(cz+k)*L+ZO-e.z,D=Math.hypot(X,Y,Z);if(D>L*4.3||!cone(X,Y,Z,L*.56))continue;nodes.push([D,X,Y,Z,((cx+i)*73856093^(cy+j)*19349663^(cz+k)*83492791)>>>0]);}
+  for(let i=-R;i<=R;i++)for(let j=-3;j<=3;j++)for(let k=-R;k<=R;k++){const X=(cx+i)*L-e.x,Y=(cy+j)*L-e.y,Z=(cz+k)*L+ZO-e.z,D=Math.hypot(X,Y,Z);if(D>L*4.3||!cone(X,Y,Z,L*.56)||(floor&&Y+e.y<P.YB+300))continue;nodes.push([D,X,Y,Z,((cx+i)*73856093^(cy+j)*19349663^(cz+k)*83492791)>>>0]);}
   nodes.sort((a,b)=>a[0]-b[0]);const l0=430*this.q,l1=1150*this.q,l2=2500*this.q,l3=4300*this.q,KN=KINDS+1;
   for(const[,X,Y,Z,h]of nodes)for(let t=0;t<nT;t++){const o=t*16,c=t*3,x=X+TC[c],y=Y+TC[c+1],z=Z+TC[c+2];const D=Math.sqrt(x*x+y*y+z*z);
    // arkası dönük karo: bina boyu payıyla ele
@@ -123,6 +125,13 @@ export class City{
    let l=D<l0?0:D<l1?1:D<l2?2:D<l3?3:4;let q=(h+Math.imul(t+1,0x9E3779B1))|0;q=Math.imul(q^(q>>>16),0x85EBCA6B);q=Math.imul(q^(q>>>13),0xC2B2AE35);q=(q^(q>>>16))>>>0;const k=T[t].w?KINDS:(q%100<3?8:q%100<8?9:(q>>>8)%8);const K=l=>l>2&&k<KINDS?k-k%3:k;let b=l*KN+K(l);while(l<4&&n[b]>=this.cap[l]){l++;b=l*KN+K(l);}if(n[b]>=this.cap[l])continue;
    const m=this.im[b].instanceMatrix.array,p=n[b]++*16;const f=!T[t].w&&(q>>>20)&1?-1:1; // 180° çevir
    for(let i=0;i<3;i++){m[p+i]=TM[o+i]*f;m[p+4+i]=TM[o+4+i];m[p+8+i]=TM[o+8+i]*f;}m[p+3]=m[p+7]=m[p+11]=0;m[p+12]=X+e.x+TM[o+12];m[p+13]=Y+e.y+TM[o+13];m[p+14]=Z+e.z+TM[o+14];m[p+15]=1;}
+  if(floor){const G=96,Rm=4700,emit=(l,k,x,y,z,X,Y_,Z_,D)=>{const K=l>2?k-k%3:k;let b=l*KN+K;while(l<4&&n[b]>=this.cap[l]){l++;b=l*KN+(l>2?k-k%3:k);}if(n[b]>=this.cap[l])return;const m=this.im[b].instanceMatrix.array,p=n[b]++*16;m[p]=X[0];m[p+1]=X[1];m[p+2]=X[2];m[p+3]=0;m[p+4]=Y_[0];m[p+5]=Y_[1];m[p+6]=Y_[2];m[p+7]=0;m[p+8]=Z_[0];m[p+9]=Z_[1];m[p+10]=Z_[2];m[p+11]=0;m[p+12]=x;m[p+13]=y;m[p+14]=z;m[p+15]=1;};
+   const lod=D=>D<l0?0:D<l1?1:D<l2?2:D<l3?3:4,hs=(a,b)=>{let q=(Math.imul(a,73856093)^Math.imul(b,19349663))|0;q=Math.imul(q^(q>>>16),0x85EBCA6B);q=Math.imul(q^(q>>>13),0xC2B2AE35);return(q^(q>>>16))>>>0;},md=v=>Math.abs(((v+L*.5)%L+L)%L-L*.5);
+   const i0=Math.round(e.x/G),k0=Math.round(e.z/G),N=Math.ceil(Rm/G),t=[];for(let i=-N;i<=N;i++)for(let k=-N;k<=N;k++){const x=(i0+i)*G,z=(k0+k)*G,dx=x-e.x,dz=z-e.z;if(dx*dx+dz*dz>Rm*Rm)continue;const s=-z,y=P.floorY(s),dy=y-e.y;if(!cone(dx,dy+10,dz,84))continue;if(md(x)<W0+34&&md(z-ZO)<W0+34)continue;if(s>BOT-420){const c=Math.abs(x-P.at(P.X,Math.max(0,s)));if(c<(s<BOT-30?118:112)&&s<e.z*-1+455)continue;}t.push([Math.sqrt(dx*dx+dy*dy+dz*dz),x,y-.4,z,hs(i0+i,k0+k)]);}
+   t.sort((a,b)=>a[0]-b[0]);const A=[[1,0,0],[0,0,1]],U=[0,1,0];for(const[D,x,y,z,q]of t){const k=q%100<3?8:q%100<8?9:(q>>>8)%8,f=(q>>>20)&1?-1:1,w=(q>>>21)&1,X=A[w].map(v=>v*f),Zz=w?[-f,0,0]:[0,0,f];emit(lod(D),k,x,y,z,X,U,Zz,D);}
+   // sütunlar zemine kadar iner
+   const jt=Math.ceil((P.YB+300)/L),yt=jt*L-L/2;for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++){const cxw=(cx+i)*L,czw=(cz+k)*L+ZO;if(Math.hypot(cxw-e.x,czw-e.z)>L*3.2)continue;const fy=P.floorY(-czw)-60;for(let r=0,y=yt-TU/2;y>fy;r++,y-=TU)for(let a=0;a<4;a++){const Y_=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]][a],Z_=a<2?[0,0,1]:[1,0,0];for(let j=0;j<NV;j++){const x=cxw+Y_[0]*W0+Z_[0]*(j-1)*TV,z=czw+Y_[2]*W0+Z_[2]*(j-1)*TV,dx=x-e.x,dy=y-e.y,dz=z-e.z,D=Math.hypot(dx,dy,dz);if(dx*Y_[0]+dz*Y_[2]>45||!cone(dx,dy,dz,88))continue;const q=hs(i+cx+r*31+a*7,k+cz+j*13+r);emit(lod(D),q%100<8?9:(q>>>8)%8,x,y,z,[0,-1,0],Y_,Z_,D);}}}
+  }
   const w1=!this.w1;this.w1=1;this.im.forEach((im,i)=>{if(!im)return;if(w1&&!n[i])n[i]=1;im.count=n[i];im.visible=n[i]>0;if(n[i]){im.instanceMatrix.clearUpdateRanges();im.instanceMatrix.addUpdateRange(0,n[i]*16);im.instanceMatrix.needsUpdate=true;}});
   this.st=[0,1,2,3,4].map(l=>{let s=0;for(let k=0;k<KN;k++)s+=n[l*KN+k];return s;});}
 }
