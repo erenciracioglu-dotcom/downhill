@@ -94,14 +94,17 @@ export class Terrain{
     pos[o*3]=Xx[i]-cx;pos[o*3+1]=Hh[i]-cy;pos[o*3+2]=-(s-s0);nor[o*3]=-dHx*l;nor[o*3+1]=l;nor[o*3+2]=dHs*l;
     aD[o*4]=OFF[c]*cs;aD[o*4+1]=w;aD[o*4+2]=cz>.5?(kf>.01?-kf:stq):worn;aD[o*4+3]=cz;}}
   yield;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aD',new THREE.BufferAttribute(aD,4));g.setIndex(this.idx[rows]);g.computeBoundingSphere();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aD',new THREE.BufferAttribute(aD,4));g.setIndex(P.hy&&P.flights.some(f=>s0+CL>f.a-620&&s0<f.b+620)?this.cut(P,s0,st,rows,Xx):this.idx[rows]);g.computeBoundingSphere();
   const m=new THREE.Mesh(g,(k+1)*CL>BOT-40?this.matC:this.mat);m.position.set(cx,cy,-s0);
   const old=this.chunks.get(k);const ch=old||{k};if(old){this.scene.remove(old.mesh);old.mesh.geometry.dispose();}
   ch.mesh=m;ch.rows=rows;this.chunks.set(k,ch);this.scene.add(m);this.dirty=true;
   if(scat){yield;ch.sc=this.scatter(k);this.dirty=true;}
   if(grass&&!ch.grass){const it=this.growGrass(k);let q;while(!(q=it.next()).done)yield;ch.grass=q.value;this.dirty=true;}}
+ // boşluğa düşen kareler çizilmez, yalnız uçurum yüzü kalır
+ cut(P,s0,st,rows,Xx){const V=new Uint8Array((rows+1)*NC),I=[];for(let r=0;r<=rows;r++){const s=Math.max(0,s0+r*st),x0=P.at(P.X,s),c0=P.at(P.C,s);for(let c=0;c<NC;c++){const x=Xx[(r+1)*NC+c];V[r*NC+c]=P.vd(s,Math.abs(x-x0)*c0,x)>.985?1:0;}}
+  for(let r=0;r<rows;r++)for(let c=0;c<NC-1;c++){const a=r*NC+c,b=a+1,e=a+NC,f=e+1;if(V[a]&&V[b]&&V[e]&&V[f])continue;I.push(a,b,e,b,f,e);}return new THREE.BufferAttribute(new Uint32Array(I),1);}
  scatter(k){const P=this.path,r=rng(P.seed*131+k*977+5),out={tree:[],pine:[],bush:[],stone:[]};if(k<0||(k+1)*CL>BOT-20)return out;
-  const add=(t,s,x,y,sc,ry)=>out[t].push(x,y,-s,sc,ry,r());
+  const add=(t,s,x,y,sc,ry)=>P.voidAt(s,x)||out[t].push(x,y,-s,sc,ry,r());
   const n=230;for(let i=0;i<n;i++){const s=(k+r())*CL,sd=r()<.5?-1:1;const W=P.at(sd<0?P.WL:P.WR,s),wa=P.at(sd<0?P.wl:P.wr,s);const u=r();const off=W+3+(wa>.2?16:0)+u*u*330;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);
    if(P.gz(s)>0&&off<30)continue;
    const f=noise(x/60+30,s/60)*.65+noise(x/19,s/19)*.35;const thr=off<W+22?.60:off<90?.47:.40;if(f<thr)continue;

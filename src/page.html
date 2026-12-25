@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Downhill</title><meta name="description" content="First-person mountain bike descent through an endless city lattice. Runs in the browser."><meta property="og:type" content="website"><meta property="og:title" content="Downhill"><meta property="og:description" content="First-person mountain bike descent through an endless city lattice. Runs in the browser."><meta property="og:image" content="https://erenciracioglu-dotcom.github.io/downhill/docs/cover.jpg"><meta property="og:url" content="https://erenciracioglu-dotcom.github.io/downhill/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erenciracioglu-dotcom.github.io/downhill/docs/cover.jpg">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Downhill</title><meta name="description" content="First-person mountain bike and wingsuit descent through an endless city lattice. Runs in the browser."><meta property="og:type" content="website"><meta property="og:title" content="Downhill"><meta property="og:description" content="First-person mountain bike and wingsuit descent through an endless city lattice. Runs in the browser."><meta property="og:image" content="https://erenciracioglu-dotcom.github.io/downhill/docs/cover.jpg"><meta property="og:url" content="https://erenciracioglu-dotcom.github.io/downhill/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erenciracioglu-dotcom.github.io/downhill/docs/cover.jpg">
 <style>
 :root{--chalk:#f6ead4;--dirt:#d59a63;--red:#c3322b;--sky:#7fb4dd;--ink:#14181c;--f:Bahnschrift,"DIN Alternate","Arial Narrow","Roboto Condensed",sans-serif}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
@@ -51,6 +51,8 @@ button.go{font-size:clamp(22px,2vw,30px);font-weight:800;font-style:italic;backg
 .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin-top:26px;font-size:17px;align-items:baseline}
 .miss{list-style:none;padding:0;margin-top:8px}.miss li{display:flex;justify-content:space-between;gap:20px;font-size:18px;padding:6px 0;border-bottom:1px solid rgba(246,234,212,.22)}.miss b{color:#ffc35a;white-space:nowrap}
 #mBest{font-weight:700;color:#ffd79a}
+.mode{display:flex;gap:12px;margin:0 0 18px}.mode button{flex:1;text-align:left;padding:11px 15px 12px;background:rgba(16,22,30,.55);border:2px solid rgba(246,234,212,.35);transition:border-color .12s,background .12s}.mode button b{display:block;font-size:clamp(18px,1.5vw,23px);font-style:italic;font-weight:800;line-height:1.15}.mode button span{font-size:15px;line-height:1.25;display:block;margin-top:3px}.mode button:hover{border-color:var(--chalk)}.mode button.on{background:var(--chalk);color:var(--ink);border-color:var(--chalk);text-shadow:none}
+#fhelp{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:flex;gap:22px;background:rgba(16,22,30,.66);padding:12px 22px;font-size:17px;white-space:nowrap}
 /* bitiş */
 #over{background:rgba(10,14,20,.5);display:grid;place-items:center;overflow:auto;padding:20px}
 .oc{display:grid;grid-template-columns:minmax(280px,430px) minmax(260px,340px);gap:clamp(24px,4vw,64px);align-items:center}
@@ -65,8 +67,8 @@ button#bBuy{background:#f2b533;color:var(--ink);font-size:21px;margin-top:14px;p
 #pause{background:rgba(10,14,20,.55);display:grid;place-items:center;text-align:center}#pause h2{font-size:64px;font-style:italic;line-height:1;margin-bottom:22px}
 #load{position:fixed;inset:0;background:#101a26;display:grid;place-items:center;text-align:center;z-index:5}#load .bar{width:min(340px,70vw);margin:20px auto 12px}#load h1{font-size:clamp(56px,9vw,130px)}#lt{font-size:18px}
 .tb{display:none;position:absolute;width:88px;height:88px;border-radius:50%;background:rgba(20,26,34,.5);border:2px solid var(--chalk);place-items:center;font-weight:800;font-size:16px;pointer-events:auto;touch-action:none}.touch .tb{display:grid}#tjump{right:24px;bottom:150px}#tboost{left:24px;bottom:110px}
-@media(max-width:760px){.oc{grid-template-columns:1fr}.keys,#help{display:none}h1{font-size:23vw}#menu{background:linear-gradient(0deg,rgba(10,16,24,.8),rgba(10,16,24,.2))}}
-@media(max-height:700px){.lead{margin:18px 0 14px}.keys{margin-top:14px}}
+@media(max-width:760px){.oc{grid-template-columns:1fr}.keys,#help,#fhelp{display:none}h1{font-size:23vw}#menu{background:linear-gradient(0deg,rgba(10,16,24,.8),rgba(10,16,24,.2))}}
+@media(max-height:900px){h1{font-size:clamp(56px,15vh,130px)}.lead{margin:16px 0 14px;font-size:clamp(16px,2.5vh,21px)}.mode{margin-bottom:12px}.keys{margin-top:14px;font-size:clamp(13.5px,2vh,16px);gap:5px 12px}.miss li{font-size:clamp(14px,2.1vh,17px);padding:4px 0}button.go{font-size:clamp(19px,3vh,25px);padding:9px 24px 11px}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:1.2s}}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -78,15 +80,17 @@ button#bBuy{background:#f2b533;color:var(--ink);font-size:21px;margin-top:14px;p
  <div id="adrw"><label>Adrenalin</label><div class="bar"><i id="adr"></i></div></div>
  <div id="spdw"><div id="spd">0</div><small>km/s</small></div>
  <div id="help" hidden><span><kbd>A</kbd><kbd>D</kbd>dön</span><span><kbd>Boşluk</kbd>zıpla, basılı tut: daha yüksek. İnerken dokun: kusursuz iniş</span><span><kbd>S</kbd>virajda drift</span><span><i>Yüksekteyken</i> <kbd>W</kbd><kbd>S</kbd>dokun: takla</span><span><kbd>Shift</kbd>atak</span></div>
+ <div id="fhelp" hidden><span><kbd>W</kbd>dal, hızlan</span><span><kbd>S</kbd>yüksel, yavaşla</span><span><kbd>A</kbd><kbd>D</kbd>yat ve dön</span><span><kbd>Boşluk</kbd>varil</span><span><kbd>Shift</kbd>kolları topla</span></div>
  <div id="fps"></div><div class="tb" id="tjump">ZIPLA</div><div class="tb" id="tboost">ATAK</div>
 </div>
 <div id="menu" class="scr" hidden><div class="mc"><h1>Down<br>hill</h1><p class="lead">Şehir kafesinin içinden, sırtın üstünden, hiç durmadan aşağı. <span id="mBest"></span></p>
+ <div class="mode"><button id="mBike"><b>Bisiklet</b><span>Baştan sona sırtın üstünde</span></button><button id="mWing"><b>Bisiklet + Wingsuit</b><span>Sırt bitince atla, uç, karşıya kon</span></button></div>
  <button class="go" id="bStart">Aşağı bırak <kbd>Boşluk</kbd></button><button class="ln" id="bNew">Yeni dağ</button><button class="ln" id="bLang"><span lang="en">English</span></button>
  <div class="keys"><span><kbd>A</kbd><kbd>D</kbd></span><span>Yatarak dön</span><span><kbd>Boşluk</kbd></span><span>Bastığın an zıplarsın, basılı tutarsan daha yüksek. Yere değerken dokun: kusursuz iniş</span><span><kbd>S</kbd></span><span>Virajda drift, bırakınca hızlanırsın. Düzde fren</span><span><kbd>Shift</kbd></span><span>Adrenalin atağı</span><span><kbd>W</kbd><kbd>S</kbd><kbd>Q</kbd><kbd>E</kbd></span><span>Yeterince yüksekteyken bir kez dokun: ön takla, ters takla, 360</span></div>
  <ul class="miss" id="mMiss"></ul></div></div>
-<div id="over" class="scr" hidden><div class="oc"><div><div id="oWhy"></div><div id="oScore"></div><div id="oRec" hidden>En iyi puanın</div><p id="oNear"></p><div id="oStat"></div><div class="ob"><button class="go" id="bAgain">Tekrar <kbd>Boşluk</kbd></button><button class="ln" id="bNew2">Yeni dağ</button></div></div>
+<div id="over" class="scr" hidden><div class="oc"><div><div id="oWhy"></div><div id="oScore"></div><div id="oRec" hidden>En iyi puanın</div><p id="oNear"></p><div id="oStat"></div><div class="ob"><button class="go" id="bAgain">Tekrar <kbd>Boşluk</kbd></button><button class="ln" id="bMenu">Mod seç</button><button class="ln" id="bNew2">Yeni dağ</button></div></div>
  <div><div id="crate"><div id="crBox">?</div><div id="crOpen" hidden><div id="crI"></div><div id="crN"></div><div id="crD"></div></div><div id="crT"></div><div class="bar"><i id="crBar"></i></div><button class="go" id="bBuy" hidden>Sandığı aç <kbd>B</kbd></button><div class="wb">Kesende <b id="wBells">0</b> çan</div><div id="own"></div></div><ul class="miss" id="oMiss"></ul></div></div></div>
-<div id="pause" class="scr" hidden><div><h2>Nefes al</h2><button class="go" id="bResume">Devam <kbd>Esc</kbd></button><button class="ln" id="bMusic">Müziği aç/kapat</button><button class="ln" id="bLang2">English</button></div></div>
+<div id="pause" class="scr" hidden><div><h2>Nefes al</h2><button class="go" id="bResume">Devam <kbd>Esc</kbd></button><button class="ln" id="bMenu2">Mod seç</button><button class="ln" id="bMusic">Müziği aç/kapat</button><button class="ln" id="bLang2">English</button></div></div>
 <div id="load"><div><h1>Down<br>hill</h1><div class="bar"><i id="lbar"></i></div><div id="lt"></div></div></div>
 <script type="module">/*JS*/</script>
 <script data-goatcounter="https://downhill.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

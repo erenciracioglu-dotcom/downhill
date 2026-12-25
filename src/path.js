@@ -6,14 +6,18 @@ export const P0=1.84,X0=-.25*L,ZO=(P0-1)*L;
 export const SEG=2;                                // samples per metre
 const GATE0=620,GATED=860;
 export const gateS=i=>GATE0+i*GATED;
+// hibrit mod: bisiklet bölümleri arasında uçuşlar (a: uçurum, m0-m1: kaya adası, b: iniş sırtı); sonuncusu bulutun içine
+const FL=[640,2600,4560,6520,8480],GH=[330,2120,4080,6040,8000];
 export class Path{
- constructor(seed){
+ constructor(seed,hy=false){
+  this.hy=hy;this.flights=hy?FL.map((a,i)=>({i,a,b:a+1000,m0:i<4?a+300:0,m1:i<4?a+690:0})):[];
+  this.gateS=hy?i=>i<GH.length?GH[i]:10080+(i-GH.length)*GATED:gateS;
   this.seed=seed;const r=rng(seed),n=LEN*SEG+400;this.n=n;
   const F=()=>new Float32Array(n);
   this.X=new Float64Array(n);this.Y=new Float64Array(n);this.DX=F();this.K=F();this.W=F();this.WL=F();this.WR=F();this.wl=F();this.wr=F();this.kick=F();this.dip=F();this.C=F();this.kf=F();this.cz=F();this.st=F();
   const o=Array.from({length:12},()=>r()*200),p1=r()*6.28,p2=r()*6.28,p3=r()*6.28;
   this.o=o;this.features=[];this.obs=[];this.bells=[];
-  const gz=s=>{const i=Math.round((s-GATE0)/GATED);if(i<0)return 0;return 1-sstep(38,75,Math.abs(s-gateS(i)));}; // gate zone
+  const gz=hy&&true?s=>{let d=1e9;if(s<9000){for(const g of GH)d=Math.min(d,Math.abs(s-g));}else{const i=Math.max(0,Math.round((s-10080)/GATED));d=Math.abs(s-10080-i*GATED);}return 1-sstep(38,75,d);}:s=>{const i=Math.round((s-GATE0)/GATED);if(i<0)return 0;return 1-sstep(38,75,Math.abs(s-gateS(i)));}; // gate zone
   this.gz=gz;
   let y=null;const rs=rng(seed*3+11);let sm=0,sn=60,sq=0; // merdivenler
   for(let i=0;i<n;i++){const s=i/SEG,g=gz(s),st=sstep(20,220,s);
@@ -27,24 +31,27 @@ export class Path{
    this.WR[i]=lerp(wm+5+16*Math.pow(noise(s/120+o[5],4),1.5)*(1-.4*sstep(2500,9000,s)),17,g);
    const a=sstep(.62,.7,noise(s/150+o[6],5))*(1-g)*sstep(180,260,s),b=sstep(.62,.7,noise(s/150+o[7],6))*(1-g)*sstep(180,260,s);
    const cq=1-sstep(BOT-170,BOT-110,s);this.wl[i]=(a>=b?a:0)*cq;this.wr[i]=(b>a?b:0)*cq;if(cz>0){this.WL[i]=lerp(this.WL[i],70,cz);this.WR[i]=lerp(this.WR[i],70,cz);}
+   for(const f of this.flights)if((s>f.a-90&&s<f.a+5)||(s>f.b-5&&s<f.b+150)){const q=Math.max(1-sstep(f.b+90,f.b+150,s),s<f.a+5?sstep(f.a-90,f.a-50,s):0);this.wl[i]*=1-q;this.wr[i]*=1-q;}else if(f.m0&&s>f.m0-5&&s<f.m1+5)this.wl[i]=this.wr[i]=0;
   }
   // iki duvar arasındaki ani geçişleri yumuşat
   for(const w of[this.wl,this.wr]){for(let k=0;k<2;k++){let a=0;for(let i=0;i<n;i++){a+=(w[i]-a)*.09;w[i]=a;}for(let i=n-1;i>=0;i--){a+=(w[i]-a)*.09;w[i]=a;}}}
   for(let i=1;i<n-1;i++){this.DX[i]=(this.X[i+1]-this.X[i-1])*SEG/2;}this.DX[0]=this.DX[1];this.DX[n-1]=this.DX[n-2];
   for(let i=1;i<n-1;i++){const c=1/Math.sqrt(1+this.DX[i]**2);this.C[i]=c;this.K[i]=(this.DX[i+1]-this.DX[i-1])*SEG/2*c*c*c;}this.C[0]=this.C[1];this.C[n-1]=this.C[n-2];
   for(let i=0;i<n;i++){const s=i/SEG;this.W[i]=.42+.38*noise(s/40+o[8],8)+.85*sstep(.008,.024,Math.abs(this.K[i]))+.85*sstep(.62,.78,noise(s/90+o[9],8))+gz(s)*.8;if(s>BOT-40){const cz=this.cz[i];const wc=lerp(4.3+1.9*noise(s/70+o[8],3)+6*sstep(.66,.76,noise(s/170+o[9],5)),8.6,sstep(0,.8,gz(s)));this.W[i]=lerp(this.W[i],wc,Math.max(cz,sstep(BOT-14,BOT,s)));}}
-  this.layout(r,gz);
+  this.layout(r,gz);if(hy){for(const f of this.flights)this._add(this.kick,f.a-9,f.a+3,q=>{const t=clamp((q-(f.a-9))/9);return 1.5*t*t*(1.55-.55*t);});}
  }
  at(A,s){const f=clamp(s*SEG,0,this.n-2),i=f|0;return A[i]+(A[i+1]-A[i])*(f-i);}
  layout(r,gz){
   let s=85,last='';const pick=(a)=>a[Math.floor(r()*a.length)];
   while(s<LEN-300){
+   const fz=this.flights.find(f=>s>f.a-105&&s<f.b+80);if(fz){if(s<fz.a-20){this.f_bellrun(s,r);s+=24;}else s=fz.b+81;continue;}
    if(gz(s)>0||gz(s+45)>0){ // kapı alanı: temiz
     s+=20;continue;}
    const dif=clamp(s/6000);
    let pool=['kick','kick','roll','sheep','rocks','bellrun','hikers','bellrun'];if(s>450)pool.push('drop','logs','kick','sheep');if(s>1300)pool.push('canyon','canyon','rocks','logs','drop');
    const inC=s>C0-50&&s<C1,inG=s>BOT-130&&s<BOT+70;if(s>C1)pool=pool.filter(q=>q!=='canyon');if(s>BOT){pool=['kick','kick','sheep','rocks','rocks','bellrun','bellrun','hikers','logs','sheep','roll'];}
    if(inC||inG){this.f_bellrun(s,r);this.features.push({t:'bellrun',s});s+=inC?20:40;continue;}
+   if(this.flights.some(f=>s>f.a-250&&s<f.a))pool=pool.filter(q=>q!=='canyon'&&q!=='drop'&&q!=='logs');
    if(s<100)pool=['bellrun'];else if(s<200)pool=['kick'];else if(s<300)pool=['sheep'];
    let t=pick(pool);if(t===last)t=pick(pool);last=t;
    if(t==='kick'||t==='canyon'||t==='drop'||t==='roll'){let b=s,bk=9;for(let q=s;q<s+45;q+=3){let k=0;for(let u=-10;u<=22;u+=4)k=Math.max(k,Math.abs(this.at(this.K,q+u)));if(s>BOT)k+=20*Math.max(this.at(this.st,q-9),this.at(this.st,q),this.at(this.st,q+6));if(k<bk&&gz(q+40)===0){bk=k;b=q;}}s=b;}
@@ -94,7 +101,11 @@ export class Path{
   }
   const cz=g(this.cz);if(cz>0){let yc=g(this.Y);const kk=g(this.kick);if(kk!==0&&ad<4)yc+=kk*(1-sstep(1.7,2.1,ad));yc+=.10*sstep(w-.75,w-.6,ad)-9*sstep(56,80,ad);y=lerp(y,yc,cz);}
   const dp=g(this.dip);if(dp>0)y-=dp*(34+8*noise(x/4,s/4));
+  if(this.hy){const v=this.vd(s,ad,x);if(v>0)y-=v*900;}
   return y;}
+ // uçuş boşluğu: sırtlar ve ada sivri burunla biter (0 zemin var, 1 boşluk)
+ vd(s,ad,x=0){for(const f of this.flights){if(s<f.a-620||s>f.b+620)continue;const q=Math.min(600,.85*Math.max(0,ad-4.5))+(ad>5?9*noise(x/7+f.i*9,s/9):0);let o=Math.min(s-(f.a+1-q),f.b+q-s);if(f.m0)o=Math.min(o,Math.max(f.m0+q-s,s-(f.m1-q)));return o>0?sstep(0,11,o):0;}return 0;}
+ voidAt(s,x){return this.hy&&this.vd(s,Math.abs(x-this.at(this.X,s))*this.at(this.C,s),x)>.02;}
  trailY(s){return this.H(s,this.at(this.X,s));}
  floorY(s){return s<BOT?this.YB:this.YB-FSL*(s-BOT);}
  lineY(s){return this.at(this.Y,s);}
