@@ -4,10 +4,10 @@
 
 ![First-person view over the handlebars: a rider in a red jacket heads down a grassy ridge under an upside-down city](docs/cover.jpg)
 
-You are on a mountain bike, on a thin ridge, inside an endless lattice of cities. Houses hang from the ceiling, clouds drift over farmland far below, and the only way is down. Every frame passes through a brush filter, so the whole ride looks like a painting.
+You are on a mountain bike, on a thin ridge, inside an endless lattice of cities. Houses hang from the ceiling, clouds drift over farmland far below, and the only way is down.
 
 - **Speed you can feel.** Crest a roll, the ground drops away and you are in the air for seconds. A good boost takes you past 200 km/h.
-- **Combos up to ×10.** Flips, drifts, close calls and perfect landings feed the multiplier, and the music builds with it, layer by layer.
+- **Combos up to ×10.** Flips, drifts, close calls and perfect landings feed the multiplier, and the music builds with it, layer by layer. It is composed as you ride, with its own key and instruments for every time of day.
 - **Pick a gate without stopping.** Three gates, three upgrades that last the run. One of them is always a mystery. It has been known to rain sheep.
 - **Crates in the workshop.** Spend the bells you collect on nine permanent parts. You find out what is inside when it opens.
 - **The light changes as you descend**, from midday to golden hour, dusk, a night city and dawn.
@@ -52,7 +52,7 @@ It wants a proper graphics card. The game lowers its resolution by itself when t
 - `src/street.js`: only matters if you make it all the way down
 - `src/main.js`: riding, tricks, scoring, camera and the order of events
 - `src/data.js`: gates, crates, missions and the light of each level
-- `src/post.js`, `src/fx.js`: the paint filter, sun shafts and mist, clouds, motion blur, birds and dust
+- `src/post.js`, `src/fx.js`: sun shafts and mist, clouds, motion blur, birds and dust
 - `src/audio.js`: sound and the layered music
 - `src/ui.js`, `src/i18n.js`, `src/page.html`: menus, texts in both languages
 

@@ -43,17 +43,10 @@ void main(){vec2 u=vUv,q=(u-uC);float asp=uR.x/uR.y;vec2 qa=q*vec2(asp,1.);float
  c*=1.-(.20+.20*uSpd)*smoothstep(.60,1.3,r);
  c=mix(c,vec3(.75,.05,.02),uHurt*smoothstep(.25,1.,r)*.75);c+=vec3(1.,.93,.72)*uFlash*(.25+.75*smoothstep(.2,1.,r))*.24;
  c=pow(max(c,0.),vec3(1./2.2));c+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)*.008;gl_FragColor=vec4(c,1.);}`,{tC:{value:null},tB:{value:null},tK:{value:null},uR:{value:new THREE.Vector2()},uC:{value:new THREE.Vector2(.5,.55)},uT:{value:0},uSpd:{value:0},uBoost:{value:0},uHurt:{value:0},uFlash:{value:0},uExp:{value:1},uSat:{value:1.12},uGray:{value:0}});
-  // boya: fırça yönü görüntünün kenarlarını izleyen Kuwahara süzgeci
-  this.ku=mk(/*glsl*/`uniform sampler2D tC;uniform vec2 uR;uniform float uS;vec3 E(vec3 c){return sqrt(c/(1.+c));}vec3 Q(vec2 u){return E(clamp(textureLod(tC,u,0.).rgb,vec3(0.),vec3(40.)));}float lm(vec3 c){return dot(c,vec3(.3,.59,.11));}
-void main(){vec2 px=1./uR;vec4 c0=textureLod(tC,vUv,0.);vec2 e=px*uS*1.1;float a=lm(Q(vUv+e*vec2(-1.,-1.))),b=lm(Q(vUv+e*vec2(1.,-1.))),c=lm(Q(vUv+e*vec2(-1.,1.))),d=lm(Q(vUv+e*vec2(1.,1.)));vec2 g=vec2(b+d-a-c,c+d-a-b);float gl=length(g);
- vec2 fl=vec2(cos(vUv.x*7.+vUv.y*5.),sin(vUv.x*4.-vUv.y*9.));vec2 t=normalize(mix(fl*.02,vec2(-g.y,g.x),smoothstep(.0,.06,gl))+1e-5);
- vec2 U=t*px*uS*1.55,V=vec2(-t.y,t.x)*px*uS*.80;vec3 S=vec3(0.);float W=0.;
- for(int q=0;q<4;q++){vec2 s=vec2(q%2==0?-1.:1.,q<2?-1.:1.);vec3 m=vec3(0.),v=vec3(0.);for(int i=0;i<3;i++)for(int j=0;j<3;j++){vec3 k=Q(vUv+U*s.x*(float(i)+.15)+V*s.y*(float(j)+.15));m+=k;v+=k*k;}m/=9.;v=abs(v/9.-m*m);float w=1./(1e-5+pow((v.r+v.g+v.b)*60.,3.));S+=m*w;W+=w;}
- vec3 r=S/W;r*=r;r=r/max(1.-r,vec3(.02));r=mix(r,max(c0.rgb,vec3(0.)),max(.35*(1.-step(.3,c0.a)),smoothstep(.12,.05,abs(c0.a-.75))));gl_FragColor=vec4(r,c0.a);}`,{tC:{value:null},uR:{value:new THREE.Vector2()},uS:{value:1}});
-  this.paint=1;this.w=0;}
- size(w,h){if(w===this.w&&h===this.h)return;this.w=w;this.h=h;for(const k of['A','P','B','K','b1','b2','V','V2','C'])this[k]&&(this[k].depthTexture&&this[k].depthTexture.dispose(),this[k].dispose());
+  this.w=0;}
+ size(w,h){if(w===this.w&&h===this.h)return;this.w=w;this.h=h;for(const k of['A','B','K','b1','b2','V','V2','C'])this[k]&&(this[k].depthTexture&&this[k].depthTexture.dispose(),this[k].dispose());
   const o={type:THREE.HalfFloatType,magFilter:THREE.LinearFilter,minFilter:THREE.LinearFilter,generateMipmaps:false};
-  this.A=new THREE.WebGLRenderTarget(w,h,{...o,samples:4,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});this.B=new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:false});this.P=new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:false});this.K=new THREE.WebGLRenderTarget(w,h,{...o,samples:4});
+  this.A=new THREE.WebGLRenderTarget(w,h,{...o,samples:4,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});this.B=new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:false});this.K=new THREE.WebGLRenderTarget(w,h,{...o,samples:4});
   const a=w>>2,b=h>>2;this.V=new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false});this.C=new THREE.WebGLRenderTarget(w>>1,h>>1,{...o,depthBuffer:false});this.V2=new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false});this.mb.uniforms.uVP.value.set(4/w,4/h);this.b1=new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false});this.b2=new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false});this.fin.uniforms.uR.value.set(w,h);this.mb.uniforms.uR.value.set(w,h);}
  pass(m,t){this.q.material=m;this.r.setRenderTarget(t);this.r.render(this.sc,this.cam);}
  render(scene,cam,cock,ccam,blur,now){const r=this.r;
@@ -62,7 +55,7 @@ void main(){vec2 px=1./uR;vec4 c0=textureLod(tC,vUv,0.);vec2 e=px*uS*1.1;float a
   r.setClearColor(0,0);r.setRenderTarget(this.K);r.clear();if(cock)r.render(cock,ccam);
   // sabit "enstantane" süresi: kare hızından bağımsız hareket bulanıklığı
   const VP=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);const H=this.hist;H.push({t:now,m:VP});while(H.length>2&&now-H[1].t>.014)H.shift();const pr=H[0],dt=Math.max(now-pr.t,1e-4);
-  const u=this.mb.uniforms;u.uM.value.copy(VP).invert().premultiply(pr.m);u.uK.value=dt>.12?0:Math.min(.0145/dt,3)*blur;let src=this.A;if(this.paint){const k=this.ku.uniforms;k.tC.value=this.A.texture;k.uR.value.set(this.w,this.h);k.uS.value=this.paint*Math.max(.8,Math.min(this.h,1600)/1000);this.pass(this.ku,this.P);src=this.P;}u.tC.value=src.texture;u.tD.value=this.A.depthTexture;
+  const u=this.mb.uniforms;u.uM.value.copy(VP).invert().premultiply(pr.m);u.uK.value=dt>.12?0:Math.min(.0145/dt,3)*blur;u.tC.value=this.A.texture;u.tD.value=this.A.depthTexture;
   {const vu=this.vo.uniforms;vu.tD.value=this.A.depthTexture;vu.uInv.value.multiplyMatrices(cam.projectionMatrix,new THREE.Matrix4().copy(cam.matrixWorldInverse).setPosition(0,0,0)).invert();this.pass(this.vo,this.V);const bu=this.bv.uniforms;bu.tC.value=this.V.texture;bu.uP.value.set(4/this.w,0);this.pass(this.bv,this.V2);this.bv.uniforms.tC.value=this.V2.texture;this.bv.uniforms.uP.value.set(0,4/this.h);this.pass(this.bv,this.V);u.tV.value=this.V.texture;}
   this.pass(this.mb,this.B);
   this.dn.uniforms.tC.value=this.B.texture;this.dn.uniforms.uP.value.set(1/this.w,1/this.h);this.pass(this.dn,this.b1);

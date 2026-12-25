@@ -293,7 +293,7 @@ function camera(dt,t){
  cam.position.set(P.x-Math.sin(P.lean)*-.35,P.y+ey+N(T*1.3,7)*rgh*.016,-P.s);
  if(G.tumble>0){const q=1-G.tumble/G.tumble0;const e=1-(1-q)*(1-q);rx+=P.tr*e*(G.helm<0?7.5:6.28);rz+=P.tr*e*2.2*Math.sin(q*3.14);cam.position.y+=Math.sin(q*3.14)*1.4-(G.helm<0?e*.9:0);const h=pa.H(P.s,P.x)+.4;if(cam.position.y<h&&P.y>h-3)cam.position.y=h;}
  cam.quaternion.setFromEuler(e4.set(rx,ry-P.spin,rz));if(P.flip)cam.quaternion.multiply(q4.setFromAxisAngle(v4.set(1,0,0),P.flip));
- const asp=cam.aspect;const base=asp<1?84:asp<1.4?70:62;const fv=base+9*k*k+11*P.boost-P.charge*3;P.fov=lerp(P.fov||fv,fv,Math.min(1,dt*6));cam.fov=P.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ const asp=cam.aspect;const base=asp<1?84:asp<1.4?70:62;const fv=base+17*k*k+15*P.boost-P.charge*3;P.fov=lerp(P.fov||fv,fv,Math.min(1,dt*6));cam.fov=P.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
  // kokpit
  holder.quaternion.copy(cam.quaternion);ccam.quaternion.copy(cam.quaternion);ccam.updateMatrixWorld();
  const c=ck;const up=asp<1?.06:0;c.root.position.set(N(T*.5,13)*.004*rgh-P.lean*.03,-.415+up+.02-P.bob*.30+P.charge*.05+N(T*1.1,17)*.007*rgh+(P.air?-.03:0),-.66-P.boost*.02);c.root.rotation.set(.13-P.bob*.35+(P.air?.10:0),0,-P.lean*.22+N(T,21)*.006*rgh);
@@ -327,7 +327,7 @@ function step(rdt){
  place(G.t,d);if(G.mode!=='over'&&G.mode!=='pause'){camera(d,G.t);}
  dust.update(d,cam.position);birds.update(G.t,cam.position,P.s,path);mote.material.uniforms.uAmt.value=1.15-.75*clamp((P.v-14)/30);
  const lv=G.mode==='run'?Math.min(6,[0,1,2,3,4,4,5,5,6,6,6][G.mult]+(P.boost>.5?1:0)+(G.mult===1&&P.s>200?1:0)):0;
- snd.ride({v:P.v,air:P.air,dirt:P.onT,drift:P.drift>0,boost:P.boosting,dt:d||.004,pedal:inp.up,level:lv,active:G.mode==='run'&&G.tumble<=0,muffle:G.mode==='over'||G.mode==='pause'||G.tumble>0});
+ snd.ride({v:P.v,air:P.air,dirt:P.onT,drift:P.drift>0,boost:P.boosting,dt:d||.004,mood:TH(P.s),pedal:inp.up,level:lv,active:G.mode==='run'&&G.tumble<=0,muffle:G.mode==='over'||G.mode==='pause'||G.tumble>0});
  if(P.boosting){G.hb=(G.hb||0)-dt;if(G.hb<0){snd.heart();G.hb=.46;}}
  if(G.mode==='run')ui.tick({v:P.v*3.6,score:G.score,mult:G.mult,comboT:G.comboT,adr:G.adr,s:P.s,bells:G.bells,helm:Math.max(0,G.helm),best:save.bestS,boost:P.boost,drift:P.drift,charge:P.charge,air:P.air?P.airT:0,pred:P.air?P.pred-P.airT:0,flipped:P.flips+P.spins,draft:G.draft,gate:G.gs-P.s,lead:riv.passed?0:riv.s-P.s,riv:riv.name,fps:Q.has('fps')?Math.round(fps)+' fps · '+Math.round(scale*100)+'%':''});
 }
