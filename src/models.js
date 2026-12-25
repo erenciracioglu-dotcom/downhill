@@ -90,8 +90,8 @@ const pineGeo=(n,sz,seed)=>{const r=rng(seed),P=[],N=[],C=[],I=[];const cs=[col(
 export function rockGeo(seed,c='#a89077',res=4){let g=new THREE.IcosahedronGeometry(1,res);g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g,1e-4);const p=g.attributes.position,r=rng(seed),pl=[];for(let i=0;i<13;i++){const v=new THREE.Vector3(r()-.5,r()-.5,r()-.5).normalize();pl.push([v,.62+r()*.3]);}
  const v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let k=1;for(const[n,d]of pl){const q=v.dot(n);if(q>0)k=Math.min(k,d/q);}k*=1+.05*(noise(v.x*6+9,v.z*6+v.y*4)-.5);p.setXYZ(i,v.x*k,v.y*k*.8,v.z*k);}
  g.computeVertexNormals();return paint(g,col(c),.9);}
-export function scatterModels(){
- const G=['#1f5a22','#35762a','#4f9034','#276a2c'].map(col);const wm=()=>solidMat({wind:.012,vfx:'vC.rgb*=inst.x;'}),sm=()=>solidMat({vfx:'vC.rgb*=inst.x;'});
+export function scatterModels(gnd=true){
+ const G=['#1f5a22','#35762a','#4f9034','#276a2c'].map(col);const wm=()=>solidMat({gnd,wind:.012,vfx:'vC.rgb*=inst.x;'}),sm=()=>solidMat({gnd,vfx:'vC.rgb*=inst.x;'});
  const tr=(n,sz,sd)=>merge([leaf(n,[[0,4.6,0,2.0],[1.3,3.9,.5,1.5],[-1.2,4.0,-.6,1.55],[.3,3.6,-1.3,1.4],[-.4,3.5,1.3,1.4],[.2,6.0,0,1.35]],sz,G,sd),rod([0,-.6,0],[.1,3.8,0],.22,col('#5b4632'),.9,7,.12)]);
  const G2=['#2a6a22','#43882c','#5f9f36','#86a83c'].map(col);
  const bu=(n,sz,sd)=>leaf(n,[[0,.75,0,.95],[.85,.55,.3,.7],[-.75,.5,-.35,.75],[.1,.5,-.85,.65],[-.2,.45,.85,.6]],sz,G2,sd);

@@ -60,7 +60,7 @@ export class Street{
   add('lamp',lamp(),50);add('flag',bunting(0),16,fm);add('wash',bunting(1),16,fm);add('pot',pot(),60);add('bridge',bridge(),6);add('gate',cityGate(),1);}
  put(k,x,y,z,ry,sx,sy,sz,t=1){const im=this.im[k];if(im.count>=im.instanceMatrix.count)return;this.e.set(0,ry,0);this.q.setFromEuler(this.e);this.m.compose(this.v.set(x,y,z),this.q,this.s.set(sx,sy,sz));const i=im.count++;this.m.toArray(im.instanceMatrix.array,i*16);im.geometry.attributes.aInst.setX(i,t);}
  update(P,s,force){const on=s>BOT-1500;this.g.visible=on;if(!on||(!force&&Math.abs(s-this.last)<10&&this.path===P))return;this.last=s;this.path=P;for(const k in this.im)this.im[k].count=0;
-  {const x=P.at(P.X,BOT);this.put('gate',x,P.H(BOT,x)-.1,-BOT,-Math.atan(P.at(P.DX,BOT)),1,1,1);}
+  {const x=P.at(P.X,BOT);this.put('gate',x,P.HS(BOT,x)-.1,-BOT,-Math.atan(P.at(P.DX,BOT)),1,1,1);}
   const k0=Math.max(0,Math.floor((s-BOT-40)/CH)),k1=Math.floor((s+430-BOT)/CH);
   for(let k=k0;k<=k1;k++){const r=rng(P.seed*97+k*7919+3),S0=BOT+5+k*CH;
    for(const sd of[-1,1]){let q=0;const ws=[r()+.75,r()+.75,r()+.75],t=ws[0]+ws[1]+ws[2];for(let i=0;i<3;i++){const w=ws[i]/t*CH,a=S0+q,m=a+w/2;q+=w;const wd=Math.max(P.at(P.W,a),P.at(P.W,m),P.at(P.W,a+w));const c=P.at(P.C,m),th=Math.atan(P.at(P.DX,m)),n=Math.floor(r()*NH),tint=.88+r()*.24,hs=.9+r()*.28;

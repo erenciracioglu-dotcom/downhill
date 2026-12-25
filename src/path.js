@@ -8,8 +8,12 @@ const GATE0=620,GATED=860;
 export const gateS=i=>GATE0+i*GATED;
 // hibrit mod: bisiklet bölümleri arasında uçuşlar (a: uçurum, m0-m1: kaya adası, b: iniş sırtı); sonuncusu bulutun içine
 const FL=[640,2600,4560,6520,8480],GH=[330,2120,4080,6040,8000];
+// dev: son dağ yaşlı bir yaratığın sırtı. a: omuz başı, b: kuyruk ucu; bisiklet modunda ona uzun bir atlayışla (leap) çıkılır
+export const BST={bike:{a:7140,b:9640,end:420},hy:{a:7520,b:8480,end:0}},LEAP={a:6900,b:7140,to:7180};
+export const RIP={L:760,v:42,A:1.75,W:15}; // nefes dalgası: kuyruktan başa yürür
 export class Path{
  constructor(seed,hy=false){
+  this.bst=hy?BST.hy:BST.bike;this.leap=hy?null:LEAP;this.bt=0;this.gaps=[];this.spines=[];
   this.hy=hy;this.flights=hy?FL.map((a,i)=>({i,a,b:a+1000,m0:i<4?a+300:0,m1:i<4?a+690:0})):[];
   this.gateS=hy?i=>i<GH.length?GH[i]:10080+(i-GH.length)*GATED:gateS;
   this.seed=seed;const r=rng(seed),n=LEN*SEG+400;this.n=n;
@@ -33,17 +37,21 @@ export class Path{
    const cq=1-sstep(BOT-170,BOT-110,s);this.wl[i]=(a>=b?a:0)*cq;this.wr[i]=(b>a?b:0)*cq;if(cz>0){this.WL[i]=lerp(this.WL[i],70,cz);this.WR[i]=lerp(this.WR[i],70,cz);}
    for(const f of this.flights)if((s>f.a-90&&s<f.a+5)||(s>f.b-5&&s<f.b+150)){const q=Math.max(1-sstep(f.b+90,f.b+150,s),s<f.a+5?sstep(f.a-90,f.a-50,s):0);this.wl[i]*=1-q;this.wr[i]*=1-q;}else if(f.m0&&s>f.m0-5&&s<f.m1+5)this.wl[i]=this.wr[i]=0;
   }
+  if(this.leap){const f=this.leap,hb=s=>s<f.a?48*sstep(6690,f.a-6,s):s<f.b?lerp(48,34,(s-f.a)/(f.b-f.a)):34*(1-clamp((s-f.b)/150))*(1-.35*clamp((s-f.b)/150));for(let i=Math.floor(6680*SEG);i<(f.b+160)*SEG;i++)this.Y[i]+=hb(i/SEG);}
+  {const b=this.bst,f=this.leap;for(let i=0;i<n;i++){const s=i/SEG,q=this.bq(s),g=gz(s);if(q>0){this.wl[i]*=1-q;this.wr[i]*=1-q;this.WL[i]=lerp(this.WL[i],24+8*noise(s/90,31),q);this.WR[i]=lerp(this.WR[i],24+8*noise(s/90,57),q);}
+    if(f&&s>f.a-110&&s<f.b){const k=sstep(f.a-110,f.a-60,s);this.wl[i]*=1-k;this.wr[i]*=1-k;}}}
   // iki duvar arasındaki ani geçişleri yumuşat
   for(const w of[this.wl,this.wr]){for(let k=0;k<2;k++){let a=0;for(let i=0;i<n;i++){a+=(w[i]-a)*.09;w[i]=a;}for(let i=n-1;i>=0;i--){a+=(w[i]-a)*.09;w[i]=a;}}}
   for(let i=1;i<n-1;i++){this.DX[i]=(this.X[i+1]-this.X[i-1])*SEG/2;}this.DX[0]=this.DX[1];this.DX[n-1]=this.DX[n-2];
   for(let i=1;i<n-1;i++){const c=1/Math.sqrt(1+this.DX[i]**2);this.C[i]=c;this.K[i]=(this.DX[i+1]-this.DX[i-1])*SEG/2*c*c*c;}this.C[0]=this.C[1];this.C[n-1]=this.C[n-2];
   for(let i=0;i<n;i++){const s=i/SEG;this.W[i]=.42+.38*noise(s/40+o[8],8)+.85*sstep(.008,.024,Math.abs(this.K[i]))+.85*sstep(.62,.78,noise(s/90+o[9],8))+gz(s)*.8;if(s>BOT-40){const cz=this.cz[i];const wc=lerp(4.3+1.9*noise(s/70+o[8],3)+6*sstep(.66,.76,noise(s/170+o[9],5)),8.6,sstep(0,.8,gz(s)));this.W[i]=lerp(this.W[i],wc,Math.max(cz,sstep(BOT-14,BOT,s)));}}
-  this.layout(r,gz);if(hy){for(const f of this.flights)this._add(this.kick,f.a-9,f.a+3,q=>{const t=clamp((q-(f.a-9))/9);return 1.5*t*t*(1.55-.55*t);});}
+  this.gaps=this.leap?[{...this.leap,i:7,m0:0}]:this.flights;this.layout(r,gz);this.laySpines();if(this.leap)this._add(this.kick,this.leap.a-10,this.leap.a+3,q=>{const t=clamp((q-(this.leap.a-10))/10);return 1.9*t*t*(1.55-.55*t);});if(hy){for(const f of this.flights)this._add(this.kick,f.a-9,f.a+3,q=>{const t=clamp((q-(f.a-9))/9);return 1.5*t*t*(1.55-.55*t);});}
  }
  at(A,s){const f=clamp(s*SEG,0,this.n-2),i=f|0;return A[i]+(A[i+1]-A[i])*(f-i);}
  layout(r,gz){
   let s=85,last='';const pick=(a)=>a[Math.floor(r()*a.length)];
   while(s<LEN-300){
+   const lf=this.leap;if(lf&&s>lf.a-150&&s<lf.b+165){if(s<lf.a-20){this.f_bellrun(s,r);s+=24;}else s=lf.b+166;continue;}
    const fz=this.flights.find(f=>s>f.a-105&&s<f.b+80);if(fz){if(s<fz.a-20){this.f_bellrun(s,r);s+=24;}else s=fz.b+81;continue;}
    if(gz(s)>0||gz(s+45)>0){ // kapı alanı: temiz
     s+=20;continue;}
@@ -52,6 +60,7 @@ export class Path{
    const inC=s>C0-50&&s<C1,inG=s>BOT-130&&s<BOT+70;if(s>C1)pool=pool.filter(q=>q!=='canyon');if(s>BOT){pool=['kick','kick','sheep','rocks','rocks','bellrun','bellrun','hikers','logs','sheep','roll'];}
    if(inC||inG){this.f_bellrun(s,r);this.features.push({t:'bellrun',s});s+=inC?20:40;continue;}
    if(this.flights.some(f=>s>f.a-250&&s<f.a))pool=pool.filter(q=>q!=='canyon'&&q!=='drop'&&q!=='logs');
+   if(this.bq(s)>.5||(lf&&s>lf.a-330&&s<lf.a))pool=pool.filter(q=>q!=='canyon'&&q!=='drop');
    if(s<100)pool=['bellrun'];else if(s<200)pool=['kick'];else if(s<300)pool=['sheep'];
    let t=pick(pool);if(t===last)t=pick(pool);last=t;
    if(t==='kick'||t==='canyon'||t==='drop'||t==='roll'){let b=s,bk=9;for(let q=s;q<s+45;q+=3){let k=0;for(let u=-10;u<=22;u+=4)k=Math.max(k,Math.abs(this.at(this.K,q+u)));if(s>BOT)k+=20*Math.max(this.at(this.st,q-9),this.at(this.st,q),this.at(this.st,q+6));if(k<bk&&gz(q+40)===0){bk=k;b=q;}}s=b;}
@@ -79,8 +88,18 @@ export class Path{
  f_hikers(s,r){const side=r()<.5?-1:1,n=1+Math.floor(r()*3);for(let i=0;i<n;i++)this.obs.push({t:'hiker',s:s+i*1.6,d:side*(1.9+r()*1.4+i*.3),r:.3,h:1.7,ph:r()*6,v:Math.floor(r()*3)});}
  f_bellrun(s,r){const a=(r()-.5)*1.6,n=6;for(let i=0;i<n;i++)this.bell(s+i*3.2,a*Math.sin(i/n*Math.PI),.95);}
  bell(s,d,h){this.bells.push({s,d,h});}
+ // sırt dikenleri: patikanın iki yanında iki sıra
+ laySpines(){const b=this.bst,r=rng(this.seed*7+77);for(let s=b.a+40,k=0;s<b.b-(b.end?130:30);s+=17+r()*12,k++){if(this.gz(s)>0)continue;const u=(s-b.a)/(b.b-b.a),h=(10+26*Math.sin(Math.min(1,u*3+.25)*1.57)*(1-.86*u))*(.7+.6*r());const R=h*(.20+.08*r());this.spines.push({s,d:(k%2?1:-1)*(15+R+r()*9),h,r:R,v:k%3,l:.18+r()*.22});}}
+ bq(s){const b=this.bst;return s<b.a?0:b.end?1-sstep(b.b-330,b.b-60,s):s<=b.b?1:0;}
+ // ---- devin hareketi: fizik ile gölgelendirici aynı formülü kullanır (glsl.js: beast)
+ bw(s){const b=this.bst;return s<b.a||s>b.b?0:b.end?1-sstep(b.b-b.end,b.b-40,s):1;}
+ roll(s){const w=this.bw(s);return w>0?w*.036*Math.sin(this.bt*.3696-s/700):0;}
+ rip(s){const w=this.bw(s);if(w<=0)return 0;const u=(s+RIP.v*this.bt)/RIP.L,d=(u-Math.floor(u)-.5)*RIP.L/RIP.W;return w*Math.exp(-d*d);}
+ ripAhead(s){const u=(s+RIP.v*this.bt)/RIP.L-.5;return(Math.ceil(u)-u)*RIP.L;}
+ B(s,x){const w=this.bw(s);if(w<=0)return 0;const t=this.bt;return w*(2.7*Math.sin(t*.4833-s/520)+1.7*Math.sin(t*.2167+s/900))+this.roll(s)*clamp(x-X0,-420,420)+RIP.A*this.rip(s);}
+ H(s,x){return this.HS(s,x)+(s>=this.bst.a?this.B(s,x):0);}
  // ---- yükseklik fonksiyonu
- H(s,x){
+ HS(s,x){
   const f=clamp(s*SEG,0,this.n-2),i=f|0,t=f-i,g=A=>A[i]+(A[i+1]-A[i])*t;
   const c=g(this.C),d=(x-g(this.X))*c,ad=d<0?-d:d,w=g(this.W);
   let y=g(this.Y);
@@ -95,17 +114,19 @@ export class Path{
   if(wa>.001){const dw=w+2.6+noise(s/5+(L_?9:60),2)*2.2+noise(s/1.7,L_?4:7)*.7;const wh=wa*(13+11*noise(s/38,L_?3:8));y+=wh*(.18*sstep(dw-1.2,dw,ad)+.82*sstep(dw,dw+3.2+noise(s/3,9)*1.5,ad));WW=lerp(W,Math.max(W,dw+13),wa);}
   y-=.0105*Math.min(ad,WW)**2;
   const q=ad-WW;
-  if(q>0){const k=1.05+.75*noise(s/55+(L_?31:77),2.5);y-=k*(Math.sqrt(q*q+30)-5.477);
+  const bq=s>=this.bst.a-1?this.bq(s):0;
+  if(q>0&&bq>0){const e=(.34+.25*noise(s/80+(L_?31:77),2.5))*(Math.sqrt(q*q+200)-14.14)+.0021*q*q;y-=e*bq;y+=bq*((noise(x/31+5,s/31)-.5)*15*sstep(5,45,q)+(noise(x/110+9,s/110)-.5)*46*sstep(40,220,q));}
+  if(q>0&&bq<1){const y0=y;const k=1.05+.75*noise(s/55+(L_?31:77),2.5);y-=k*(Math.sqrt(q*q+30)-5.477);
    const cl=sstep(.45,.6,noise(s/70+(L_?11:150),6.5));y-=cl*(10+16*noise(s/33,1))*sstep(1.5+2.5*noise(s/6,3),5+2.5*noise(s/6,3),q);
-   y+=(noise(x/27+5,s/27)-.5)*24*sstep(5,45,q)+(noise(x/95+9,s/95)-.5)*110*sstep(25,190,q);
+   y+=(noise(x/27+5,s/27)-.5)*24*sstep(5,45,q)+(noise(x/95+9,s/95)-.5)*110*sstep(25,190,q);if(bq>0)y=lerp(y,y0,bq);
   }
   const cz=g(this.cz);if(cz>0){let yc=g(this.Y);const kk=g(this.kick);if(kk!==0&&ad<4)yc+=kk*(1-sstep(1.7,2.1,ad));yc+=.10*sstep(w-.75,w-.6,ad)-9*sstep(56,80,ad);y=lerp(y,yc,cz);}
   const dp=g(this.dip);if(dp>0)y-=dp*(34+8*noise(x/4,s/4));
-  if(this.hy){const v=this.vd(s,ad,x);if(v>0)y-=v*900;}
+  if(this.gaps.length){const v=this.vd(s,ad,x);if(v>0)y-=v*900;}
   return y;}
  // uçuş boşluğu: sırtlar ve ada sivri burunla biter (0 zemin var, 1 boşluk)
- vd(s,ad,x=0){for(const f of this.flights){if(s<f.a-620||s>f.b+620)continue;const q=Math.min(600,.85*Math.max(0,ad-4.5))+(ad>5?9*noise(x/7+f.i*9,s/9):0);let o=Math.min(s-(f.a+1-q),f.b+q-s);if(f.m0)o=Math.min(o,Math.max(f.m0+q-s,s-(f.m1-q)));return o>0?sstep(0,11,o):0;}return 0;}
- voidAt(s,x){return this.hy&&this.vd(s,Math.abs(x-this.at(this.X,s))*this.at(this.C,s),x)>.02;}
+ vd(s,ad,x=0){for(const f of this.gaps){if(s<f.a-620||s>f.b+620)continue;const q=Math.min(600,.85*Math.max(0,ad-4.5))+(ad>5?9*noise(x/7+f.i*9,s/9):0);let o=Math.min(s-(f.a+1-q),f.b+q-s);if(f.m0)o=Math.min(o,Math.max(f.m0+q-s,s-(f.m1-q)));return o>0?sstep(0,11,o):0;}return 0;}
+ voidAt(s,x){return this.gaps.length>0&&this.vd(s,Math.abs(x-this.at(this.X,s))*this.at(this.C,s),x)>.02;}
  trailY(s){return this.H(s,this.at(this.X,s));}
  floorY(s){return s<BOT?this.YB:this.YB-FSL*(s-BOT);}
  lineY(s){return this.at(this.Y,s);}

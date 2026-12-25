@@ -7,7 +7,7 @@ const OFF=(()=>{const a=[0];let x=0;const push=(to,st)=>{while(x<to-1e-6){x+=st;
 const NC=OFF.length;
 const terrMat=(cityOn)=>mat(/*glsl*/`
 attribute vec4 aD;varying vec3 vN,vW;varying vec4 vD;varying float vS;
-void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;vD=aD;vS=latShadow(w.xyz+vec3(0.,4.,0.),uSun);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,/*glsl*/`
+void main(){vec4 w=modelMatrix*vec4(position,1.);w.y+=beast(w.xyz);vW=w.xyz;vN=normal;vD=aD;vS=latShadow(w.xyz+vec3(0.,4.,0.),uSun);gl_Position=projectionMatrix*viewMatrix*w;}`,/*glsl*/`
 varying vec3 vN,vW;varying vec4 vD;varying float vS;
 void main(){vec3 n=normalize(vN);vec3 v=normalize(uEye-vW);float dist=length(uEye-vW);vec2 p=vW.xz;float d=vD.x,w=vD.y,ad=abs(d);
  vec4 n0=texture2D(uNoise,p*.0045),n1=texture2D(uNoise,p*.031),n2=texture2D(uNoise,p*.17),n3=texture2D(uNoise,p*.71);
@@ -36,6 +36,11 @@ void main(){vec3 n=normalize(vN);vec3 v=normalize(uEye-vW);float dist=length(uEy
  vec3 rock=mix(vec3(.17,.120,.092),vec3(.45,.355,.265),smoothstep(.25,.75,rk.g*.5+strata*.55));rock=mix(rock,rock*vec3(.72,.78,.95),smoothstep(.5,.7,rk.r)*.7);rock*=.70+.42*rk2.g+.2*rk2.r;{float sb=fract(zz*.115+rk.g*1.7+rk2.r*.35);rock*=1.-.30*smoothstep(.72,.90,sb)*(1.-smoothstep(.94,1.,sb));rock=mix(rock,rock*vec3(1.18,.98,.80),smoothstep(.35,.7,texture2D(uNoise,vec2(zz*.012,.7)).g)*.7);}rock*=.62+.42*smoothstep(.0,.10,abs(rk.r-.5+(rk2.g-.5)*.22))*smoothstep(.0,.07,abs(rk2.r-.46));
  float rockM=smoothstep(.70,.52,ny+(n2.r-.5)*.22+(rk2.g-.5)*.12);
  float moss=smoothstep(.55,.75,n1.r*.6+rk.r*.4);rock=mix(rock,grass*1.1,moss*.75*smoothstep(.35,.6,ny+.1));
+ // devin derisi: çatlak plakalar, dik yerlerde ve yer yer çimin arasında görünür
+ float bs=-vW.z,bk=uBst.x<0.?0.:step(uBst.x-1.,bs)*(uBst.z>0.?1.-smoothstep(uBst.y-uBst.z,uBst.y-60.,bs):step(bs,uBst.y+1.));
+ if(bk>0.){vec2 hp=mix(vW.xz,mix(vW.xy,vW.zy,tw.x/(tw.x+tw.z+.001)),smoothstep(.75,.45,ny));vec4 c1=texture2D(uNoise,hp*.0042+n1.rg*.010),c2=texture2D(uNoise,hp*.019+.3);float cr=smoothstep(.62,.86,c1.a),cr2=smoothstep(.60,.84,c2.a);
+  vec3 hd=mix(vec3(.085,.088,.070),vec3(.215,.195,.150),smoothstep(.25,.75,c2.g*.6+rk.g*.4));hd*=.78+.44*rk2.g;hd=mix(hd,hd*vec3(.80,1.10,.78),smoothstep(.45,.65,n1.g)*.7);hd*=1.-.52*cr2*(1.-smoothstep(500.,1400.,dist));hd=mix(hd,vec3(.030,.032,.026),cr*.85);
+  rock=mix(rock,hd,bk);float ex=smoothstep(.57,.68,n0.g*.55+n1.r*.45)*smoothstep(4.,10.,ad)*bk;rockM=max(rockM,ex*.92);grass=mix(grass,grass*vec3(.80,.92,.80),bk);}
  // yamaç ormanı
  float far=smoothstep(26.,60.,ad+(n0.r-.5)*40.);float forest=far*smoothstep(.36,.52,n0.g*.6+n1.r*.25+.12)*(1.-rockM*.75);
  vec3 fc=mix(vec3(.010,.034,.012),vec3(.040,.085,.020),n2.g*.6+n3.r*.4);
@@ -82,7 +87,7 @@ export class Terrain{
  *build(k,rows,scat,grass){const P=this.path,s0=k*CL,st=CL/rows,R=rows+1;
   const cx=P.at(P.X,Math.max(0,s0)),cy=P.lineY(Math.max(0,s0));
   const Hh=new Float32Array((R+2)*NC),Xx=new Float64Array((R+2)*NC),sc=new Float32Array(R+2);
-  for(let r=-1;r<=R;r++){const s=s0+r*st,x0=P.at(P.X,Math.max(s,0));for(let c=0;c<NC;c++){const x=x0+OFF[c];Xx[(r+1)*NC+c]=x;Hh[(r+1)*NC+c]=P.H(Math.max(s,0),x);}if((r&7)===7)yield;}
+  for(let r=-1;r<=R;r++){const s=s0+r*st,x0=P.at(P.X,Math.max(s,0));for(let c=0;c<NC;c++){const x=x0+OFF[c];Xx[(r+1)*NC+c]=x;Hh[(r+1)*NC+c]=P.HS(Math.max(s,0),x);}if((r&7)===7)yield;}
   const pos=new Float32Array(R*NC*3),nor=new Float32Array(R*NC*3),aD=new Float32Array(R*NC*4);
   for(let r=0;r<R;r++){const s=s0+r*st,cs=P.at(P.C,Math.max(s,0)),w=P.at(P.W,Math.max(s,0));
    const worn=clamp(sstep(1.2,3,w)*.8+sstep(.012,.024,Math.abs(P.at(P.K,Math.max(s,0))))*.6+P.gz(s)*.1+P.at(P.kf,Math.max(s,0))*.2);
@@ -95,7 +100,7 @@ export class Terrain{
     pos[o*3]=Xx[i]-cx;pos[o*3+1]=Hh[i]-cy;pos[o*3+2]=-(s-s0);nor[o*3]=-dHx*l;nor[o*3+1]=l;nor[o*3+2]=dHs*l;
     aD[o*4]=OFF[c]*cs;aD[o*4+1]=w;aD[o*4+2]=cz>.5?(kf>.01?-kf:stq):worn;aD[o*4+3]=cz;}}
   yield;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aD',new THREE.BufferAttribute(aD,4));g.setIndex(P.hy&&P.flights.some(f=>s0+CL>f.a-620&&s0<f.b+620)?this.cut(P,s0,st,rows,Xx):this.idx[rows]);g.computeBoundingSphere();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aD',new THREE.BufferAttribute(aD,4));g.setIndex(P.gaps.some(f=>s0+CL>f.a-620&&s0<f.b+620)?this.cut(P,s0,st,rows,Xx):this.idx[rows]);g.computeBoundingSphere();
   const m=new THREE.Mesh(g,(k+1)*CL>BOT-40?this.matC:this.mat);m.position.set(cx,cy,-s0);
   const old=this.chunks.get(k);const ch=old||{k};if(old){this.scene.remove(old.mesh);old.mesh.geometry.dispose();}
   ch.mesh=m;ch.rows=rows;this.chunks.set(k,ch);this.scene.add(m);this.dirty=true;
@@ -109,16 +114,16 @@ export class Terrain{
   const n=230;for(let i=0;i<n;i++){const s=(k+r())*CL,sd=r()<.5?-1:1;const W=P.at(sd<0?P.WL:P.WR,s),wa=P.at(sd<0?P.wl:P.wr,s);const u=r();const off=W+3+(wa>.2?16:0)+u*u*330;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);
    if(P.gz(s)>0&&off<30)continue;
    const f=noise(x/60+30,s/60)*.65+noise(x/19,s/19)*.35;const thr=off<W+22?.60:off<90?.47:.40;if(f<thr)continue;
-   const y=P.H(s,x),y2=P.H(s+1.5,x),y3=P.H(s,x+1.5);const sl=Math.hypot(y2-y,y3-y)/1.5;if(sl>2.6)continue;
+   const y=P.HS(s,x),y2=P.HS(s+1.5,x),y3=P.HS(s,x+1.5);const sl=Math.hypot(y2-y,y3-y)/1.5;if(sl>2.6)continue;
    const pine=noise(x/130+70,s/130)>.52;const big=.75+r()*.7;
    if(off<W+14&&r()<.65)add('bush',s,x,y-.15,.7+r()*.9,r()*6.28);else add(pine?'pine':'tree',s,x,y-.3,big*(off>90?1.35:1),r()*6.28);}
-  for(let i=0;i<46;i++){const s=(k+r())*CL,w=P.at(P.W,s),sd=r()<.5?-1:1,off=w+.15+Math.pow(r(),2)*3.5;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);add('stone',s,x,P.H(s,x)-.03,.05+Math.pow(r(),3)*.24,r()*6.28);}
+  for(let i=0;i<46;i++){const s=(k+r())*CL,w=P.at(P.W,s),sd=r()<.5?-1:1,off=w+.15+Math.pow(r(),2)*3.5;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);add('stone',s,x,P.HS(s,x)-.03,.05+Math.pow(r(),3)*.24,r()*6.28);}
   // duvar dibi ve uçurum kenarı çalıları
-  for(let i=0;i<16;i++){const s=(k+r())*CL,sd=r()<.5?-1:1;const W=P.at(sd<0?P.WL:P.WR,s);if(P.gz(s)>0)continue;const off=W+1.5+r()*4;if(off<4)continue;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);if(noise(x/12,s/12)<.5)continue;add('bush',s,x,P.H(s,x)-.2,.35+r()*.5,r()*6.28);}
+  for(let i=0;i<16;i++){const s=(k+r())*CL,sd=r()<.5?-1:1;const W=P.at(sd<0?P.WL:P.WR,s);if(P.gz(s)>0)continue;const off=W+1.5+r()*4;if(off<4)continue;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);if(noise(x/12,s/12)<.5)continue;add('bush',s,x,P.HS(s,x)-.2,.35+r()*.5,r()*6.28);}
   return out;}
  *growGrass(k){const P=this.path,r=rng(P.seed*17+k*31+9),A=[];if(k<0||(k+1)*CL>BOT-6)return new Float32Array(0);const s0=k*CL,x0=P.at(P.X,Math.max(0,s0)),y0=P.lineY(s0);
   for(let i=0;i<GN;i++){const s=(k+r())*CL,w=P.at(P.W,s),sd=r()<.5?-1:1,off=w*.86+Math.pow(r(),1.45)*15;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);
-   const pat=noise(x*.9,s*.9);if(off<w+.6&&pat<.55)continue;const y=P.H(s,x),yy=P.H(s,x+.5*sd);if(Math.abs(yy-y)>.55||Math.abs(P.H(s,x-.5*sd)-y)>.55)continue;
+   const pat=noise(x*.9,s*.9);if(off<w+.6&&pat<.55)continue;const y=P.HS(s,x),yy=P.HS(s,x+.5*sd);if(Math.abs(yy-y)>.55||Math.abs(P.HS(s,x-.5*sd)-y)>.55)continue;
    const fl=r()<.018*sstep(.45,.7,noise(x/14,s/14))*2.2?1+(r()<.3?1:0):0;
    A.push(x-x0,y-y0-.02,-(s-s0),(.05+.085*r()*r()+.07*pat)*(fl?1.5:1),r()*6.28,r(),fl,(yy-y)*2*sd);if((i&255)===255)yield;}
   const f=new Float32Array(A);f.o=[x0,y0,-s0];return f;}
@@ -143,7 +148,7 @@ function makeGrass(){const g=new THREE.InstancedBufferGeometry(),P=[],I=[];const
  const m=new THREE.Mesh(g,mat(/*glsl*/`
 attribute vec4 iA,iB;attribute float aB;varying vec3 vC,vW,vN;varying float vS;
 void main(){float c=cos(iB.x),s=sin(iB.x);vec3 p=position;float fl=iB.z;float h=iA.w;if(fl>.5&&aB>3.5)h*=.55;
- vec3 q=vec3(c*p.x+s*p.z,p.y*h,-s*p.x+c*p.z);vec4 w0=modelMatrix*vec4(iA.xyz,1.);float dist=length(w0.xyz-uEye);float k=1.-smoothstep(30.,64.,dist);
+ vec3 q=vec3(c*p.x+s*p.z,p.y*h,-s*p.x+c*p.z);vec4 w0=modelMatrix*vec4(iA.xyz,1.);w0.y+=beast(w0.xyz);float dist=length(w0.xyz-uEye);float k=1.-smoothstep(30.,64.,dist);
  if(fl>.5&&aB<3.5){q=vec3(c*p.x+s*p.z,0.,c*p.z-s*p.x)*.35+vec3((position.y-.5)*.030*c,h*.9+(aB-1.)*.012,(position.y-.5)*.030*s)+vec3(position.x*.0,0.,0.);}q*=k;q.y+=q.x*iB.w;float t=position.y;
  float wd=sin(uTime*2.6+w0.x*.6+w0.z*.45)*.5+sin(uTime*5.1+w0.x*1.7)*.2;q.x+=wd*t*t*h*.35;
  vec4 w=w0+vec4(q,0.);vW=w.xyz;vS=latShadow(w0.xyz+vec3(0.,4.,0.),uSun);

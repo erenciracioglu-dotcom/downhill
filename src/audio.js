@@ -82,6 +82,10 @@ export class Audio{
  gate(){if(!this.on)return;const t=this.c.currentTime;[0,3,7,10,15].forEach((n,i)=>this.tone(293*Math.pow(2,n/12),t+i*.06,.5,.11,'sawtooth',2400));this.noise(t,.8,.2,'highpass',4000,.5);}
  heart(){if(!this.on)return;const t=this.c.currentTime;this.tone(62,t,.13,.5,'sine',null,40);this.tone(58,t+.16,.15,.36,'sine',null,36);}
  reveal(){if(!this.on)return;const t=this.c.currentTime;for(let i=0;i<14;i++)this.tone(220*Math.pow(2,i/7),t+i*.06,.12,.05+.005*i,'square',2500);[0,4,7,12,16].forEach(n=>this.tone(523*Math.pow(2,n/12),t+.92,1.3,.10,'triangle'));this.noise(t+.9,1,.25,'highpass',5000,.5);}
+ // dev: inilti, adım, nefes
+ moan(p=1){if(!this.on)return;const c=this.c,t=c.currentTime,g=c.createGain(),l=c.createBiquadFilter();l.type='lowpass';l.Q.value=2.5;l.frequency.setValueAtTime(90,t);l.frequency.linearRampToValueAtTime(340,t+1.6);l.frequency.linearRampToValueAtTime(80,t+5.4);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.62*p,t+1.1);g.gain.linearRampToValueAtTime(.45*p,t+3);g.gain.exponentialRampToValueAtTime(.0001,t+6);l.connect(g);g.connect(this.out);if(this.dl)g.connect(this.dl);for(const[f,d]of[[46,0],[46.7,7],[69.5,-5],[31,0]]){const o=c.createOscillator();o.type='sawtooth';o.detune.value=d;o.frequency.setValueAtTime(f*.82,t);o.frequency.linearRampToValueAtTime(f*1.22,t+1.7);o.frequency.linearRampToValueAtTime(f*.66,t+5.8);const q=c.createGain();q.gain.value=.30;o.connect(q);q.connect(l);o.start(t);o.stop(t+6.1);}this.noise(t,5,.16*p,'bandpass',210,.8,null,120);}
+ stomp(p=1){if(!this.on)return;const t=this.c.currentTime;this.tone(52,t,1.1,.75*p,'sine',null,21);this.noise(t,.9,.42*p,'lowpass',150,.8,null,50);this.noise(t+.12,1.8,.10*p,'lowpass',520,.6,null,120);}
+ breath(p=1){if(!this.on)return;const t=this.c.currentTime;this.noise(t,3.6,.17*p,'bandpass',190,.7,null,430);this.noise(t+5.2,4.6,.21*p,'bandpass',360,.7,null,110);}
  click(){if(!this.on)return;this.tone(520,this.c.currentTime,.06,.10,'triangle');}
 }
 const mt=n=>440*Math.pow(2,(n-69)/12),MUSIC=.70;

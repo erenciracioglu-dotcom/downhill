@@ -4,11 +4,11 @@ import {solidMat} from './glsl.js';
 import {L,W0,RF,ZO,BOT} from './path.js';
 // Hibrit mod: sırt uçurumda biter, kanatlar açılır; kaya adasının üstünden sıyrılıp karşı sırta konulur
 export function layFlights(P){
- for(const f of P.flights){const r=rng(P.seed*13+f.i*577+5);f.rings=[];f.spires=[];const nd=[],T=s=>P.H(s,P.at(P.X,s)),y0=P.lineY(f.a)+2.4;const N=(s,d,y,ring)=>{nd.push({s,d,y});if(ring)f.rings.push({s,d,y,r:ring});};
+ for(const f of P.flights){const r=rng(P.seed*13+f.i*577+5);f.rings=[];f.spires=[];const nd=[],T=s=>P.HS(s,P.at(P.X,s)),y0=P.lineY(f.a)+2.4;const N=(s,d,y,ring)=>{nd.push({s,d,y});if(ring)f.rings.push({s,d,y,r:ring});};
   nd.push({s:f.a-6,d:0,y:T(f.a-6)+1.2});const sd=r()<.5?-1:1;
   if(f.m0){ const top=T(f.m0+14),k=(y0-top-11)/(f.m0+14-f.a);
    N(f.a+125,sd*13,y0-k*125,8.5);N(f.a+240,-sd*9,y0-k*240,8);
-   const q=[[70,-sd*3,7],[165,sd*8,8.5],[265,-sd*7,8.5]];q.forEach(([o,d,h],i)=>{const s=f.m0+o,x=P.at(P.X,s)+d/P.at(P.C,s);const y=Math.max(P.H(s,x),T(s))+h;N(s,d,y,i?7:0);
+   const q=[[70,-sd*3,7],[165,sd*8,8.5],[265,-sd*7,8.5]];q.forEach(([o,d,h],i)=>{const s=f.m0+o,x=P.at(P.X,s)+d/P.at(P.C,s);const y=Math.max(P.HS(s,x),T(s))+h;N(s,d,y,i?7:0);
      if(i)for(const e of[-1,1]){const R=9+r()*5;f.spires.push({s:s+(r()-.5)*5,d:d+e*(R+11.5+r()*2),h:46+r()*48,r:R,v:Math.floor(r()*3)});}});
    N(f.m1-18,0,T(f.m1-18)+9);
    for(let i=0;i<7;i++){const s=f.m0+45+i*46+r()*18,e=i%2?1:-1,R=7+r()*8;f.spires.push({s,d:e*(34+r()*34+R),h:38+r()*66,r:R,v:Math.floor(r()*3)});}
@@ -36,6 +36,8 @@ export function spireGeo(seed){const r=rng(seed),A=84,B=30,HA=6.5,P=[],C=[],I=[]
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aCol',new THREE.Float32BufferAttribute(C,4));g.setIndex(I);g.scale(1,HA,1);g.computeVertexNormals();g.scale(1,1/HA,1);
  // ölçek boyda ~6,5 kat: normaller buna göre önceden düzeltilir
  {const n=g.attributes.normal;for(let j=0;j<=B;j++){const a=j*(A+1),b=a+A;for(const f of['X','Y','Z']){const v=(n['get'+f](a)+n['get'+f](b))/2;n['set'+f](a,v);n['set'+f](b,v);}}for(let i=0;i<n.count;i++)n.setY(i,n.getY(i)/HA);}return g;}
+// devin sırt dikeni: geriye yatık, yosunlu, koyu
+export function boneGeo(seed){const g=spireGeo(seed),p=g.attributes.position,c=g.attributes.aCol;for(let i=0;i<p.count;i++){const t=p.getY(i),m=clamp(1.15-t*1.5+(noise(p.getX(i)*3+seed,t*9)-.5)*.9);p.setZ(i,p.getZ(i)-1.7*t*t);const k=.42+.40*t,q=[c.getX(i)*k*.95,c.getY(i)*k*.86,c.getZ(i)*k*.70];const mo=[.045,.085,.022];c.setXYZW(i,lerp(q[0],mo[0],m),lerp(q[1],mo[1],m),lerp(q[2],mo[2],m),.95);}return g;}
 export function ringGeo(){const p=[],n=24;for(let i=0;i<n;i++){const g=new THREE.TorusGeometry(1,.062,10,4,6.2832/n);g.rotateZ(i/n*6.2832);p.push(paint(g,i%4<2?col('#e8402f'):col('#fff3dc'),.5));}return merge(p);}
 // uçan kişi (rakip ve gölge): ileri = -z
 export function suitGeo(c1='#d43a2c',c2='#efe9dc'){const R=col(c1),W=col(c2),K=col('#1c1f26'),p=[];p.push(cap([0,0,.30],[0,.03,-.32],.15,.19,R,.05),cap([-.17,.03,-.30],[.17,.03,-.30],.085,.085,R,.05),cap([0,.03,.05],[0,.0,.62],.13,.09,W,.05));

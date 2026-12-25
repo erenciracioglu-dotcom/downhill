@@ -1,13 +1,15 @@
 import * as THREE from 'three';
-import {L,W0,RF,ZO} from './path.js';
+import {L,W0,RF,ZO,X0,RIP} from './path.js';
 export const U={ // paylaşılan uniform'lar
  uSun:{value:new THREE.Vector3(-.42,.78,-.46).normalize()},uSunCol:{value:new THREE.Color(1,1,1)},uZen:{value:new THREE.Color()},uHor:{value:new THREE.Color()},
  uHazeN:{value:new THREE.Color()},uHazeF:{value:new THREE.Color()},uDeep:{value:new THREE.Color()},uAmbU:{value:new THREE.Color()},uAmbD:{value:new THREE.Color()},uNight:{value:0},uTime:{value:0},
  uNoise:{value:null},uShadow:{value:null},uShMat:{value:new THREE.Matrix4()},uShOn:{value:1},uEye:{value:new THREE.Vector3()},uGround:{value:7000},uHazeK:{value:1/5600},uVis:{value:1},
- uDeck:{value:-4480},uDk:{value:0},uFogW:{value:0},uCloudC:{value:new THREE.Color()},uFl:{value:0}};
+ uDeck:{value:-4480},uDk:{value:0},uFogW:{value:0},uCloudC:{value:new THREE.Color()},uFl:{value:0},uBst:{value:new THREE.Vector3(-1,0,0)},uBt:{value:0}};
 export const COMMON=/*glsl*/`
 precision highp float;precision highp sampler2D;
-uniform vec3 uCloudC;uniform float uDeck,uDk,uFogW,uFl;uniform vec3 uDeep,uSun,uSunCol,uZen,uHor,uHazeN,uHazeF,uAmbU,uAmbD,uEye;uniform float uNight,uTime,uShOn,uHazeK,uVis;uniform sampler2D uNoise,uShadow;uniform mat4 uShMat;
+uniform vec3 uCloudC;uniform float uDeck,uDk,uFogW,uFl;uniform vec3 uDeep,uSun,uSunCol,uZen,uHor,uHazeN,uHazeF,uAmbU,uAmbD,uEye;uniform float uNight,uTime,uShOn,uHazeK,uVis;uniform sampler2D uNoise,uShadow;uniform mat4 uShMat;uniform vec3 uBst;uniform float uBt;
+// devin hareketi (path.js: B ile aynı)
+float beast(vec3 w){float s=-w.z;if(uBst.x<0.||s<uBst.x||s>uBst.y)return 0.;float k=uBst.z>0.?1.-smoothstep(uBst.y-uBst.z,uBst.y-40.,s):1.;float u=(s+${RIP.v.toFixed(1)}*uBt)/${RIP.L.toFixed(1)};float d=(fract(u)-.5)*${(RIP.L/RIP.W).toFixed(4)};return k*(2.7*sin(uBt*.4833-s/520.)+1.7*sin(uBt*.2167+s/900.)+.036*sin(uBt*.3696-s/700.)*clamp(w.x-(${X0.toFixed(1)}),-420.,420.)+${RIP.A.toFixed(2)}*exp(-d*d));}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 haze(vec3 c,vec3 wp){vec3 d=wp-uEye;float l=length(d);float t=exp(-l*uHazeK);float f=smoothstep(400.,5600.,l);vec3 h=mix(uHazeN,uHazeF,f);
@@ -38,7 +40,7 @@ float latShadow(vec3 p,vec3 s){float t=25.,r=1.;for(int i=0;i<14;i++){float d=la
 `;
 export function mat(vs,fs,extra={},opt={}){return new THREE.ShaderMaterial({uniforms:{...U,...extra},vertexShader:COMMON+LATTICE+vs,fragmentShader:'#define FS\n'+COMMON+fs,...opt});}
 // ortak "katı" malzeme: köşe rengi + pürüzlülük
-export function solidMat({tex=0,moving=false,world=true,wind=0,extra={},fur=0,opt={},vfx='',shOnly=false,glow=0}={}){return mat(/*glsl*/`
+export function solidMat({tex=0,moving=false,world=true,wind=0,extra={},fur=0,opt={},vfx='',shOnly=false,glow=0,gnd=false}={}){return mat(/*glsl*/`
 attribute vec4 aCol;varying vec3 vN,vW,vL;varying vec4 vC;varying float vS;
 #ifdef USE_INSTANCING
 attribute vec4 aInst;
@@ -52,6 +54,7 @@ void main(){vec3 p=position,n=normal;vec4 inst=vec4(0.);
  vC=aCol;vL=p;${vfx}
  vec4 w=m*vec4(p,1.);
  ${wind?`{float k=${wind.toFixed(3)}*max(p.y,0.);w.x+=sin(uTime*1.7+w.x*.3+w.z*.23)*k;w.z+=cos(uTime*1.3+w.x*.21)*k*.6;}`:''}
+${gnd?' w.y+=beast(w.xyz);':''}
  vW=w.xyz;vN=normalize(mat3(m)*n);vS=${world?'latShadow(w.xyz+vec3(0.,4.,0.),uSun)':'uVis'};gl_Position=projectionMatrix*viewMatrix*w;}`,/*glsl*/`
 varying vec3 vN,vW,vL;varying vec4 vC;varying float vS;
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 v=normalize(${world?'uEye':'cameraPosition'}-vW);vec3 a=vC.rgb*.58;float r=vC.a;float em=step(1.5,r)*(r>2.5?mix(.9,3.4,uNight):mix(.12,1.7,uNight));r=min(r,1.);
