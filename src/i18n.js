@@ -1,5 +1,6 @@
 // Türkçe metin anahtardır; İngilizcesi bu sözlükten gelir.
 const EN={'English':'Türkçe',
+"DEVE ÇARPTIN":"YOU HIT THE GIANT",
 "KUYRUK FİSKESİ":"TAIL FLICK","Bizi şehre fırlattı!":"It threw us at the city!",
 "ATLA":"JUMP","Aşağıda gördüğün bir dağ değil":"That is not a mountain down there","UÇURUM":"OFF THE CLIFF","DEVİN SIRTINA KONDUN":"LANDED ON THE GIANT'S BACK","DEVİN SIRTI":"THE GIANT'S BACK","Uyandırmamaya çalış":"Try not to wake it","O tepe az önce kıpırdadı mı?":"Did that hill just move?","Bu bir dağ değil. Bu bir dağ değil!":"That's not a hill. That's not a hill!","DEV":"THE GIANT","Seni gördü":"It has seen you","NEFES DALGASI":"BREATH WAVE",
 'Sol başparmak: yatarak dön. İt: dal. Çek: yüksel':'Left thumb: bank and turn. Push up: dive. Pull down: climb','Sol başparmak: dön. Virajda aşağı çek: drift':'Left thumb: steer. Pull down in a corner: drift','VARİL: yana dön. TOPLA: hızlan':'ROLL: barrel roll. TUCK: go faster','ZIPLA: basılı tut, daha yüksek. Havada bir daha: takla':'JUMP: hold for more height. Tap again in the air: flip','VARİL':'ROLL','TOPLA':'TUCK','ÇOK ALÇAKSIN: çubuğu çek':'TOO LOW: pull the stick down','TAKLA FIRSATI: ZIPLA':'FLIP CHANCE: tap JUMP',

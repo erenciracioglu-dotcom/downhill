@@ -4,12 +4,12 @@ export const U={ // paylaşılan uniform'lar
  uSun:{value:new THREE.Vector3(-.42,.78,-.46).normalize()},uSunCol:{value:new THREE.Color(1,1,1)},uZen:{value:new THREE.Color()},uHor:{value:new THREE.Color()},
  uHazeN:{value:new THREE.Color()},uHazeF:{value:new THREE.Color()},uDeep:{value:new THREE.Color()},uAmbU:{value:new THREE.Color()},uAmbD:{value:new THREE.Color()},uNight:{value:0},uTime:{value:0},
  uNoise:{value:null},uShadow:{value:null},uShMat:{value:new THREE.Matrix4()},uShOn:{value:1},uEye:{value:new THREE.Vector3()},uGround:{value:7000},uHazeK:{value:1/5600},uVis:{value:1},
- uDeck:{value:-4480},uDk:{value:0},uFogW:{value:0},uCloudC:{value:new THREE.Color()},uFl:{value:0},uBst:{value:new THREE.Vector3(-1,0,0)},uBt:{value:0}};
+ uDeck:{value:-4480},uDk:{value:0},uFogW:{value:0},uCloudC:{value:new THREE.Color()},uFl:{value:0},uBst:{value:new THREE.Vector3(-1,0,0)},uBt:{value:0},uBn:{value:new THREE.Vector2(-1,0)},uTl:{value:-1}};
 export const COMMON=/*glsl*/`
 precision highp float;precision highp sampler2D;
-uniform vec3 uCloudC;uniform float uDeck,uDk,uFogW,uFl;uniform vec3 uDeep,uSun,uSunCol,uZen,uHor,uHazeN,uHazeF,uAmbU,uAmbD,uEye;uniform float uNight,uTime,uShOn,uHazeK,uVis;uniform sampler2D uNoise,uShadow;uniform mat4 uShMat;uniform vec3 uBst;uniform float uBt;
+uniform vec3 uCloudC;uniform float uDeck,uDk,uFogW,uFl;uniform vec3 uDeep,uSun,uSunCol,uZen,uHor,uHazeN,uHazeF,uAmbU,uAmbD,uEye;uniform float uNight,uTime,uShOn,uHazeK,uVis;uniform sampler2D uNoise,uShadow;uniform mat4 uShMat;uniform vec3 uBst;uniform float uBt;uniform vec2 uBn;uniform float uTl;
 // devin hareketi (path.js: B ile aynı)
-float beast(vec3 w){float s=-w.z;if(uBst.x<0.||s<uBst.x||s>uBst.y)return 0.;float k=uBst.z>0.?1.-smoothstep(uBst.y-uBst.z,uBst.y-40.,s):1.;float u=(s+${RIP.v.toFixed(1)}*uBt)/${RIP.L.toFixed(1)};float d=(fract(u)-.5)*${(RIP.L/RIP.W).toFixed(4)};return k*(2.7*sin(uBt*.4833-s/520.)+1.7*sin(uBt*.2167+s/900.)+.036*sin(uBt*.3696-s/700.)*clamp(w.x-(${X0.toFixed(1)}),-420.,420.)+${RIP.A.toFixed(2)}*exp(-d*d));}
+float beast(vec3 w){float s=-w.z;if(uBst.x<0.||s<uBst.x||s>uBst.y)return 0.;float k=uBst.z>0.?1.-smoothstep(uBst.y-uBst.z,uBst.y-40.,s):1.;float u=(s+${RIP.v.toFixed(1)}*uBt)/${RIP.L.toFixed(1)};float d=(fract(u)-.5)*${(RIP.L/RIP.W).toFixed(4)};return (s<uBn.x?uBn.y:0.)+k*(2.7*sin(uBt*.4833-s/520.)+1.7*sin(uBt*.2167+s/900.)+.036*sin(uBt*.3696-s/700.)*clamp(w.x-(${X0.toFixed(1)}),-420.,420.)+${RIP.A.toFixed(2)}*exp(-d*d));}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 haze(vec3 c,vec3 wp){vec3 d=wp-uEye;float l=length(d);float t=exp(-l*uHazeK);float f=smoothstep(400.,5600.,l);vec3 h=mix(uHazeN,uHazeF,f);
