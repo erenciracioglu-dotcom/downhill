@@ -6,6 +6,8 @@
 
 You are on a mountain bike, on a thin ridge, inside an endless lattice of cities. Houses hang from the ceiling, clouds drift over farmland far below, and the only way is down.
 
+Inspired by a video by [@HopeMamaqzc](https://x.com/HopeMamaqzc).
+
 **Two ways down.** Pick one in the menu, each keeps its own record.
 
 - **Bike**: on the ridge from top to bottom.
@@ -94,4 +96,4 @@ Uses [three.js](https://threejs.org) (MIT, see `THIRD_PARTY.md`).
 
 ## Türkçe
 
-Sonsuz bir şehir kafesinin içinde, ince bir sırtın üstünde dağ bisikletiyle aşağı iniyorsun. Evler tavandan sarkıyor, bulutlar çok aşağıda. Tümsekten zıpla, takla at, virajda drift yap, kapılardan geçerek güç topla, çanlarla gizemli sandıkları aç. Aşağıda bir dip var ama çok uzakta, orada ne olduğunu söylemiyoruz. Menüden iki moddan birini seç: baştan sona bisiklet, ya da sırt bitince uçurumdan atlayıp wingsuit ile karşı sırta uçtuğun Bisiklet + Wingsuit. Oyun Türkçe ve İngilizce oynanır; dili menüden ya da L tuşuyla değiştirebilirsin.
+Sonsuz bir şehir kafesinin içinde, ince bir sırtın üstünde dağ bisikletiyle aşağı iniyorsun. Evler tavandan sarkıyor, bulutlar çok aşağıda. Tümsekten zıpla, takla at, virajda drift yap, kapılardan geçerek güç topla, çanlarla gizemli sandıkları aç. Aşağıda bir dip var ama çok uzakta, orada ne olduğunu söylemiyoruz. Menüden iki moddan birini seç: baştan sona bisiklet, ya da sırt bitince uçurumdan atlayıp wingsuit ile karşı sırta uçtuğun Bisiklet + Wingsuit. İlham kaynağı, [@HopeMamaqzc](https://x.com/HopeMamaqzc) tarafından paylaşılan bir video. Oyun Türkçe ve İngilizce oynanır; dili menüden ya da L tuşuyla değiştirebilirsin.
