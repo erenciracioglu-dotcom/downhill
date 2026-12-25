@@ -1,3 +1,4 @@
+import {DEV} from './util.js';
 import * as THREE from 'three';
 import {U,COMMON,LATTICE} from './glsl.js';
 import {CLOUD} from './sky.js';
@@ -46,7 +47,7 @@ void main(){vec2 u=vUv,q=(u-uC);float asp=uR.x/uR.y;vec2 qa=q*vec2(asp,1.);float
   this.w=0;}
  size(w,h){if(w===this.w&&h===this.h)return;this.w=w;this.h=h;for(const k of['A','B','K','b1','b2','V','V2','C'])this[k]&&(this[k].depthTexture&&this[k].depthTexture.dispose(),this[k].dispose());
   const o={type:THREE.HalfFloatType,magFilter:THREE.LinearFilter,minFilter:THREE.LinearFilter,generateMipmaps:false};
-  this.A=new THREE.WebGLRenderTarget(w,h,{...o,samples:4,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});this.B=new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:false});this.K=new THREE.WebGLRenderTarget(w,h,{...o,samples:4});
+  this.A=new THREE.WebGLRenderTarget(w,h,{...o,samples:DEV.lo?2:4,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});this.B=new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:false});this.K=new THREE.WebGLRenderTarget(w,h,{...o,samples:DEV.lo?2:4});
   const a=w>>2,b=h>>2;this.V=new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false});this.C=new THREE.WebGLRenderTarget(w>>1,h>>1,{...o,depthBuffer:false});this.V2=new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false});this.mb.uniforms.uVP.value.set(4/w,4/h);this.b1=new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false});this.b2=new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false});this.fin.uniforms.uR.value.set(w,h);this.mb.uniforms.uR.value.set(w,h);}
  pass(m,t){this.q.material=m;this.r.setRenderTarget(t);this.r.render(this.sc,this.cam);}
  render(scene,cam,cock,ccam,blur,now){const r=this.r;

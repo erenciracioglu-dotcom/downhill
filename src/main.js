@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {clamp,lerp,sstep,angd,rng,noise,noiseTexture} from './util.js';
+import {clamp,lerp,sstep,angd,rng,noise,noiseTexture,DEV} from './util.js';
 import {Path,L,W0,RF,LEN,ZO,C0,C1,BOT} from './path.js';
 import {layFlights,latD,spireR,spireGeo,ringGeo,suitGeo,bikeGeo,wingRig,chuteGeo} from './flight.js';
 import {Street,barrelGeo} from './street.js';
@@ -94,7 +94,7 @@ async function boot(){
  gateG=M.gateGeo();for(let i=0;i<3;i++)gates.push(makeGate(sol));recordGate=makeGate(sol);
  cockScene=new THREE.Scene();ccam=new THREE.PerspectiveCamera(74,1,.03,8);ck=M.cockpit();holder=new THREE.Group();holder.add(ck.root);wr=wingRig();holder.add(wr.root);cockScene.add(holder);
  dust=new Dust(scene);birds=new Birds(scene);mote=motes(scene);post=new Post(R);post.sky=sky;
- shRT=new THREE.WebGLRenderTarget(2048,2048,{depthTexture:new THREE.DepthTexture(2048,2048,THREE.UnsignedIntType)});shRT.depthTexture.minFilter=shRT.depthTexture.magFilter=THREE.NearestFilter;U.uShadow.value=shRT.depthTexture;shCam=new THREE.OrthographicCamera(-46,46,46,-46,1,340);shCam.layers.set(1);
+ shRT=new THREE.WebGLRenderTarget(DEV.lo?1024:2048,DEV.lo?1024:2048,{depthTexture:new THREE.DepthTexture(DEV.lo?1024:2048,DEV.lo?1024:2048,THREE.UnsignedIntType)});shRT.depthTexture.minFilter=shRT.depthTexture.magFilter=THREE.NearestFilter;U.uShadow.value=shRT.depthTexture;shCam=new THREE.OrthographicCamera(-46,46,46,-46,1,340);shCam.layers.set(1);
  ui.load(.78,'Patika açılıyor');await nextFrame();resetRun();terr.loadAll(P.s);applyTheme(0,1);
  ui.load(.94,'Işıklar ayarlanıyor');await nextFrame();resize();G.mode='menu';for(const k in INST)INST[k].count=1;{const w=new THREE.Mesh(new THREE.PlaneGeometry(.001,.001),terr.matC);w.geometry.setAttribute('aD',new THREE.Float32BufferAttribute(new Float32Array(16),4));w.position.y=1e6;w.frustumCulled=false;scene.add(w);street.g.visible=true;R.compile(scene,cam);frameOnce(0.001);scene.remove(w);}G.nextGate=0;await nextFrame();
  ui.load(1,'');ui.menu(view());last=performance.now();if(!Q.has('manual'))requestAnimationFrame(loop);window.__ready=true;if(Q.has('bench'))bench();}
@@ -143,11 +143,16 @@ function autopilot(){if(P.fl){const f=P.fl,q=P.s+P.v*.9,g=f.at(q),x=path.at(path
  const tx=path.at(path.X,s2)+bd/path.at(path.C,s2),want=Math.atan2(tx-P.x,la);inp.st=clamp(angd(want,P.phi)*3.4,-1,1);
  inp.jump=false;for(let i=G.oi;i<path.obs.length;i++){const o=path.obs[i];if(o.s>P.s+30)break;if(o.t==='log'&&!o.hit){const t=(o.s-P.s)/P.v;if(t<.62&&t>.24)inp.jump=true;}}
  inp.boost=G.mode==='run'&&!G.hot&&P.v<44&&Math.abs(path.at(path.K,P.s+25))<.01;inp.up=inp.down=inp.sl=inp.sr=inp.drift=false;}
+// telefonda destek: şeridini korur, önündeki kayadan uzaklaşır, uçuşta halkaya doğru çeker; parmak sert dönünce karışmaz
+function assistD(q){const d0=P.d||0;if(P.fl)return lerp(d0,P.fl.at(q).d,.55);let bd=d0*.86,bc=1e9;for(let k=-4;k<=4;k++){const d=d0*.86+k*.4;let c=Math.abs(k)*.22+Math.max(0,Math.abs(d)-2.2)*.8;for(let i=G.oi;i<path.obs.length;i++){const o=path.obs[i];if(o.s>P.s+44)break;if(o.s<P.s||o.hit||o.t==='hiker'||o.t==='log')continue;const w=Math.abs(o.d-d);if(w<1.35)c+=(1.35-w)*6;}if(c<bc){bc=c;bd=d;}}return bd;}
 function readInput(){const k=(...a)=>a.some(c=>keys[c]);let st=(k('KeyD','ArrowRight')?1:0)-(k('KeyA','ArrowLeft')?1:0);inp.jump=k('Space')||touch.jump;inp.drift=k('KeyS','ArrowDown','ControlLeft');inp.boost=k('ShiftLeft','ShiftRight','KeyF')||touch.boost;inp.up=k('KeyW','ArrowUp');inp.down=k('KeyS','ArrowDown');inp.sl=k('KeyQ');inp.sr=k('KeyE');
- if(touch.st)st=touch.st;if(touch.drift)inp.drift=true;if(!touch.jump)touch.jh=false;else if(!P.air||P.airT<.3)touch.jh=true;if(touch.jump&&P.air&&!touch.jh)inp.down=true;
+ if(DEV.touch){ // sol başparmak: yön, çek: drift/tırman, it: dal/ön takla. Pedal kendiliğinden çevrilir
+  const up=touch.y<-.5,dn=touch.y>.52;if(P.air)inp.up=inp.up||up;else inp.up=inp.up||!dn;if(dn){inp.down=true;if(!P.air||P.fl)inp.drift=true;}
+  if(touch.st)st=touch.st;if(G.mode==='run'&&!(dn&&!P.air)&&!(P.fl&&F.ch)){const la=6+P.v*.42,q=P.s+la,d=assistD(q),x=path.at(path.X,q)+d/path.at(path.C,q);st=clamp(st+clamp(angd(Math.atan2(x-P.x,la),P.phi)*3.4,-1,1)*.62*(1-Math.min(1,Math.abs(st)*1.1)),-1,1);} // hafif yol tutma
+  if(!touch.jump)touch.jh=false;else if(!P.air||P.airT<.3)touch.jh=true;if(touch.jump&&P.air&&!P.fl&&!touch.jh&&(touch.fl||predict()>.66)){inp.down=true;touch.fl=true;}if(!touch.jump)touch.fl=false;}
  const gp=navigator.getGamepads?.()[0];if(gp){const x=gp.axes[0];if(Math.abs(x)>.14)st=clamp(x*1.15,-1,1);const b=i=>gp.buttons[i]?.pressed;if(b(0))inp.jump=true;if(b(1)||gp.buttons[6]?.value>.3)inp.drift=true;if(b(2)||gp.buttons[7]?.value>.3)inp.boost=true;if(P.air){if(gp.axes[1]>.6||b(13))inp.down=true;if(gp.axes[1]<-.6||b(12))inp.up=true;}if(b(4))inp.sl=true;if(b(5))inp.sr=true;if(b(0)||b(9)){if(!pad){pad=true;press('Space');}}else pad=false;}
  inp.st=st;if(G.bot)G.bot(inp,P,G,path);}
-const touch={st:0,jump:false,boost:false,drift:false};
+const touch={st:0,y:0,jump:false,boost:false};
 
 
 // ---------- wingsuit (hibrit mod)
@@ -173,7 +178,7 @@ function flySim(dt){const pa=path,f=P.fl,run=G.mode==='run';F.t+=dt;P.airT+=dt;P
   if(P.s>f.b+22&&P.y<pa.H(P.s,P.x)+1.35||P.s>f.b+110)endFly();return;}
  // yükseklik yakıttır
  P.steer+=(inp.st-P.steer)*Math.min(1,dt*(inp.st?6:8));F.bank+=(P.steer*(1.0-.35*F.tuck)-F.bank)*Math.min(1,dt*5.5);
- const a60=f.at(s+55),gs=clamp((a60.y-P.y)/55,-.95,.22),fin=sstep(f.b-330,f.b-200,P.s),over=P.y-gd.y;let tg=dive?-1.02:climb?.20:Math.atan(lerp(-.48,gs,Math.max(f.i?.5:.7,fin*.95)));if(tk&&!climb)tg-=.14*(1-fin);if(over>45)tg-=(over-45)*.012;const stall=sstep(33,22,P.v);tg=lerp(tg,-.55,stall);
+ const a60=f.at(s+55),gs=clamp((a60.y-P.y)/55,-.95,.22),fin=sstep(f.b-330,f.b-200,P.s),over=P.y-gd.y;let tg=dive?-1.02:climb?.20:Math.atan(lerp(-.48,gs,Math.max(DEV.touch?.85:f.i?.5:.7,fin*.95)));if(tk&&!climb)tg-=.14*(1-fin)*(DEV.touch?clamp(over/9):1);if(over>45)tg-=(over-45)*.012;const stall=sstep(33,22,P.v);tg=lerp(tg,-.55,stall);
  const h0=pa.H(P.s,P.x),ahd=pa.H(P.s+P.v*.32,P.x+Math.sin(P.phi)*P.v*.32),onG=P.y-h0<60,ns=onG?clamp((pa.H(P.s+7,P.x)-pa.H(P.s-2,P.x))/9,-2,1):-.48;
  if(onG&&!dive){const cl=P.y+Math.sin(F.gam)*P.v*.32-ahd;if(cl<3)tg=Math.max(tg,Math.atan(ns)+clamp((3-cl)*.17,0,.55));}else if(onG&&dive){const cl=P.y-h0;if(cl<2.2)tg=Math.max(tg,Math.atan(ns)+.02);}
  F.gam+=(clamp(tg,-1.25,.35)-F.gam)*Math.min(1,dt*(dive||climb?2.6:2.1));
@@ -197,7 +202,7 @@ function flySim(dt){const pa=path,f=P.fl,run=G.mode==='run';F.t+=dt;P.airT+=dt;P
  F.wob*=Math.exp(-dt*3);
  if(run){if(near<8&&P.v>26){const k=1-near/8;G.score+=(20+80*k)*G.mult*dt;G.comboT=Math.min(1,Math.max(G.comboT,.35)+dt*.8*k);F.px+=dt*(.45+k);if(F.px>1.15){F.px=0;award(near<2.4?'YERE SIFIR':near<4.5?'YALAYARAK UÇUŞ':'ALÇAK UÇUŞ',near<2.4?150:near<4.5?100:55,0,near<2.4?1:0);snd.near();}}else F.px=Math.max(0,F.px-dt*.6);}
  // halkalar
- for(const q of f.rings)if(!q.got&&os<q.s&&P.s>=q.s){const rx=pa.at(pa.X,q.s)+q.d/pa.at(pa.C,q.s),e=Math.hypot((P.x-rx)*pa.at(pa.C,q.s),P.y-q.y);if(e<q.r+.6){q.got=1;F.rg++;if(run){award(TX('HALKA ','RING ')+F.rg+'/'+f.rings.length,150+50*F.rg,0,1);snd.gate();G.flash=Math.max(G.flash,.16);P.v+=2.5;}}}
+ for(const q of f.rings)if(!q.got&&os<q.s&&P.s>=q.s){const rx=pa.at(pa.X,q.s)+q.d/pa.at(pa.C,q.s),e=Math.hypot((P.x-rx)*pa.at(pa.C,q.s),P.y-q.y);if(e<q.r+(DEV.touch?2.2:.6)){q.got=1;F.rg++;if(run){award(TX('HALKA ','RING ')+F.rg+'/'+f.rings.length,150+50*F.rg,0,1);snd.gate();G.flash=Math.max(G.flash,.16);P.v+=2.5;}}}
  if(P.s>f.b-14&&P.y>pa.trailY(f.b+3)+1){F.ch=1;F.cht=0;snd.whoosh(1.8);snd.land(.4);G.hurt=Math.max(G.hurt,.1);}
  P.lean=F.bank;P.inv=Math.max(0,P.inv-dt);if(run)G.stat.maxV=Math.max(G.stat.maxV,P.v);
 }
@@ -297,7 +302,7 @@ function world(dt){ // engeller, çanlar, kapılar, rakip
  while(G.oi<pa.obs.length&&pa.obs[G.oi].s<P.s-16)G.oi++;while(G.bi<pa.bells.length&&pa.bells[G.bi].s<P.s-8)G.bi++;
  for(let i=G.oi;i<pa.obs.length;i++){const o=pa.obs[i];if(o.s>P.s+8)break;if(o.hit)continue;const ox=pa.at(pa.X,o.s)+(o.d+(o.fx||0))/pa.at(pa.C,o.s),oy=o.y??(o.y=pa.H(o.s,ox));const ds=o.s-P.s,dx=ox-P.x;
   if(o.t==='hiker'){if(ds<9&&Math.abs(dx)<2.4&&!o.jmp){o.jmp=1e-3;o.jd=Math.sign(o.d)||1;}if(!o.pass&&ds<0){o.pass=1;if(run&&Math.abs(dx)<2.6){award('AFFEDERSİN!',45,6);snd.hey();}}continue;}
-  if(run&&P.inv<=0&&G.tumble<=0){const hit=o.t==='log'?(Math.abs(ds)<.40&&Math.abs(dx)<1.9&&P.y<oy+.36&&!(P.hopT>0)):(Math.hypot(ds*.9,dx)<o.r+.30&&P.y<oy+o.h*.82);
+  if(run&&P.inv<=0&&G.tumble<=0){const hit=o.t==='log'?(Math.abs(ds)<.40&&Math.abs(dx)<1.9&&P.y<oy+.36&&!(P.hopT>0)):(Math.hypot(ds*.9,dx)<o.r+(DEV.touch?.17:.30)&&P.y<oy+o.h*.82);
    if(hit){if(o.t==='sheep'){o.hit=1;G.fly.push({s:o.s,x:ox,y:oy+.4,vx:-dx*2+(Math.random()-.5)*4+Math.sign(dx||1)*3,vy:7+Math.random()*5,vs:P.v*.95+4,r:0,w:(Math.random()-.5)*16,b:2,w2:Math.random()*6});snd.baa();snd.boing();
       if(perk('ram')){award('KOÇ BAŞI!',160,14,1);G.stat.sheep++;mission('ram');}else{ui.pop('MEEE!',0,3);P.v*=.62;if(!has(3)){G.chain=0;G.mult=1;}G.hurt=.45;P.bobV+=3;}}
      else if(o.t==='rock'&&perk('ram')>1){o.hit=1;award('KAYA KIRAN!',220,14,1);for(let k=0;k<18;k++)dust.emit(ox,oy+.4,-o.s,(Math.random()-.5)*8,3+Math.random()*5,-P.v+(Math.random()-.5)*8,.05+Math.random()*.1,0,1.2,[.6,.5,.4],1,1,13);snd.land(1);}
@@ -382,10 +387,11 @@ const latJS=(x,y,z)=>{if(U.uFl.value&&y<-2.5*L)return Math.max(Math.abs(((x+L*.5
 function sunVis(){const s=U.uSun.value;let t=25,r=1;for(let i=0;i<14;i++){const d=latJS(P.x+s.x*t,P.y+4+s.y*t,-P.s+s.z*t);r=Math.min(r,.5+7*d/t);t+=clamp(d,16,260);if(r<0||t>1100)break;}return sstep(0,1,r);}
 
 let scale=1,W=0,Hh=0;
-function resize(){W=innerWidth;Hh=innerHeight;const d=Math.min(devicePixelRatio||1,2)*(Q.has('scale')?+Q.get('scale'):scale);const w=Math.max(2,Math.round(W*d)),h=Math.max(2,Math.round(Hh*d));R.setPixelRatio(1);R.setSize(w,h,false);canvas.style.width=W+'px';canvas.style.height=Hh+'px';cam.aspect=ccam.aspect=W/Hh;ccam.fov=W/Hh<1?84:70;ccam.updateProjectionMatrix();post.size(w,h);}
+function resize(){W=innerWidth;Hh=innerHeight;const d=Math.min(devicePixelRatio||1,DEV.lo?1.5:2)*(Q.has('scale')?+Q.get('scale'):scale);const w=Math.max(2,Math.round(W*d)),h=Math.max(2,Math.round(Hh*d));R.setPixelRatio(1);R.setSize(w,h,false);canvas.style.width=W+'px';canvas.style.height=Hh+'px';cam.aspect=ccam.aspect=W/Hh;ccam.fov=W/Hh<1?84:70;ccam.updateProjectionMatrix();post.size(w,h);}
 addEventListener('resize',()=>{if(post)resize();});
 let pcd=0,pbad=0,fT=0,fN=0,fMin=1,fps=0;
-function perf(dt){if(dt>.1)return;fT+=dt;fN++;fMin=Math.min(fMin,dt);if(fT>1.4){const a=fT/fN;fps=1/a;const hi=fMin<.0085;let ns=scale;pcd-=fT;if(a>1/55||(hi&&a>1/68&&scale>.8)){if(++pbad>1){ns=Math.max(.5,scale*.87);pcd=14;pbad=0;}}else{pbad=0;if(a<1/112&&scale<1&&pcd<0){ns=Math.min(1,scale*1.12);pcd=8;}}if(ns!==scale){scale=ns;city.q=ns<.8?.62:1;city.lf=0;resize();}fT=0;fN=0;fMin=1;}}
+let pLast=0,pStuck=0,pLock=0; // küçültmek işe yaramıyorsa (30 kare sınırı, pil tasarrufu) çözünürlüğü boşuna düşürme
+function perf(dt){if(dt>(DEV.lo?.6:.1))return;pLock-=dt;fT+=dt;fN++;fMin=Math.min(fMin,dt);if(fT>1.4){const a=fT/fN;fps=1/a;const hi=fMin<.0085;let ns=scale;pcd-=fT;if(a>1/55||(hi&&a>1/68&&scale>.8)){if(++pbad>1&&pLock<=0){if(DEV.lo&&pLast&&a>pLast*.95&&++pStuck>1){ns=Math.min(1,scale/.757);pLock=90;pStuck=0;pLast=0;}else{if(pLast&&a<=pLast*.95)pStuck=0;pLast=a;ns=Math.max(.5,scale*(DEV.lo&&a>1/30?.75:.87));}pcd=14;pbad=0;}}else{pbad=0;if(a<1/112&&scale<1&&pcd<0){ns=Math.min(1,scale*1.12);pcd=8;}}if(ns!==scale){scale=ns;city.q=(ns<.8?.62:1)*(DEV.lo?.55:1);city.lf=0;resize();}fT=0;fN=0;fMin=1;}}
 
 function render(dt){
  const now=G.t;U.uTime.value=now;U.uEye.value.copy(cam.position);U.uVis.value=lerp(U.uVis.value,sunVis(),Math.min(1,dt*10+.02));
@@ -431,13 +437,22 @@ async function setMode(m){if(m===save.mode||ui.revealing)return;save.mode=m;pers
 function toMenu(){if(ui.revealing)return;resetRun();terr.loadAll(P.s);terr.dirty=true;street.last=-1e9;G.mode='menu';ui.hud(false);ui.menu(view());}
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)||e.ctrlKey&&['KeyS','KeyD'].includes(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;press(e.code);});
 addEventListener('keyup',e=>{keys[e.code]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(G.mode==='run'&&!Q.has('auto')){G.mode='pause';ui.pause(true);}});
-ui.on={mode:setMode,menu:toMenu,lang,start:()=>press('Space'),buy,again:()=>{if(!ui.revealing)start();},newm:newMountain,resume:()=>press('Escape'),music:()=>press('KeyM')};
-// dokunmatik
-{const T={};const upd=()=>{touch.st=0;touch.jump=touch.boost=touch.drift=false;let l=0,r=0;for(const i in T){const t=T[i];if(t.z==='jump')touch.jump=true;else if(t.z==='boost')touch.boost=true;else if(t.x<.5)l=1;else r=1;}if(l&&r){touch.drift=true;touch.st=touch.lst||1;}else if(l||r){touch.st=r-l;touch.lst=touch.st;}};
- canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;document.body.classList.add('touch');T[e.pointerId]={x:e.clientX/innerWidth};upd();});addEventListener('pointerup',e=>{delete T[e.pointerId];upd();});addEventListener('pointercancel',e=>{delete T[e.pointerId];upd();});
- for(const z of['jump','boost'])document.getElementById('t'+z).addEventListener('pointerdown',e=>{e.preventDefault();T[e.pointerId]={z,x:0};upd();});}
+ui.on={mode:setMode,menu:toMenu,lang,start:()=>{full();press('Space');},buy,again:()=>{if(!ui.revealing){full();start();}},newm:newMountain,resume:()=>press('Escape'),music:()=>press('KeyM')};
+// dokunmatik: solda parmağın değdiği yerde beliren çubuk, sağda zıpla ve atak
+if(DEV.touch)document.body.classList.add('touch');
+{const RD=52,T={},st={id:null,ox:0,oy:0},el=id=>document.getElementById(id),S=el('stick'),K=el('knob');
+ const upd=()=>{touch.jump=touch.boost=false;for(const i in T){if(T[i]==='jump')touch.jump=true;if(T[i]==='boost')touch.boost=true;}el('tjump').classList.toggle('on',touch.jump);el('tboost').classList.toggle('on',touch.boost);};
+ const move=(x,y)=>{let dx=x-st.ox,dy=y-st.oy;const l=Math.hypot(dx,dy);if(l>RD*1.2){const k=(l-RD*1.2)/l;st.ox+=dx*k;st.oy+=dy*k;dx=x-st.ox;dy=y-st.oy;}const a=clamp(dx/RD,-1,1),m=Math.abs(a);touch.st=m<.07?0:Math.sign(a)*Math.pow(m,1.35);touch.y=clamp(dy/RD,-1,1);S.style.transform=`translate(${st.ox}px,${st.oy}px)`;K.style.transform=`translate(${clamp(dx,-RD,RD)}px,${clamp(dy,-RD,RD)}px)`;};
+ const off=id=>{if(id===st.id){st.id=null;touch.st=touch.y=0;S.classList.remove('on');}delete T[id];upd();};
+ canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!Q.has('touch'))return;if(!DEV.touch){DEV.touch=true;document.body.classList.add('touch');}if(G.mode!=='run')return;
+  if(e.clientX<innerWidth*.52&&st.id===null){st.id=e.pointerId;st.ox=e.clientX;st.oy=e.clientY;S.classList.add('on');move(e.clientX,e.clientY);}else{T[e.pointerId]='jump';upd();}});
+ addEventListener('pointermove',e=>{if(e.pointerId===st.id){const q=e.getCoalescedEvents?.().at(-1)||e;move(q.clientX,q.clientY);}});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>off(e.pointerId));
+ for(const z of['jump','boost'])el('t'+z).addEventListener('pointerdown',e=>{e.preventDefault();T[e.pointerId]=z;upd();});
+ el('tpause').addEventListener('click',()=>press('Escape'));canvas.addEventListener('contextmenu',e=>e.preventDefault());
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode==='run'&&!Q.has('auto')){G.mode='pause';ui.pause(true);}});}
+function full(){if(DEV.touch&&!document.fullscreenElement)document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{});}
 async function bench(){const post=(n,b)=>fetch('/post?'+n,{method:'POST',body:b});const S=(Q.get('bench')||'').split(',').filter(Boolean).map(Number);start();ui.hideAll();const wait=ms=>new Promise(r=>setTimeout(r,ms));const gl=R.getContext(),ex=gl.getExtension('WEBGL_debug_renderer_info');const log=[{gpu:ex?gl.getParameter(ex.UNMASKED_RENDERER_WEBGL):'?',w:canvas.width,h:canvas.height}];
  for(const s of S){__g.jump(s);G.tumble=0;G.helm=9;await wait(1500);TM.a=[];TM.b=[];TM.c=[];TM.on=1;const t=[];let l=performance.now();await new Promise(r=>{const f=n=>{t.push(performance.now()-l);l=performance.now();if(t.length<(s===S[0]?1500:260))requestAnimationFrame(f);else r();};requestAnimationFrame(f);});t.sort((a,b)=>a-b);R.info.reset();step(.004);render(.004);const u=canvas.toDataURL('image/jpeg',.9);log.push({s:Math.round(P.s),v:Math.round(P.v*3.6),med:+t[t.length>>1].toFixed(2),p95:+t[t.length*.95|0].toFixed(2),p99:+t[t.length*.99|0].toFixed(2),max:+t[t.length-1].toFixed(1),tri:R.info.render.triangles,cpu:['a','b','c'].map(k=>{const q=TM[k].slice().sort((x,y)=>x-y);return[q[q.length>>1],q[q.length*.99|0],q[q.length-1]].map(v=>+v.toFixed(1));}),over20:t.filter(v=>v>20).length,scale,mult:G.mult,score:Math.round(G.score),helm:G.helm,why:G.why});await post('shot_'+s+'.jpg',await(await fetch(u)).blob());}
  await post('log.json',JSON.stringify(log));}
-window.__g={snd,F,startFly,view,setMode,reseed(s){seed=s;path=mkPath();save.bestS=save.h.bestS=0;resetRun();},setPath(){terr.setPath(path);},missing,lang,predict,G,P,save,U,get path(){return path;},get terr(){return terr;},get city(){return city;},get post(){return post;},R,riv,step,render,frameOnce,start,inp,keys,get fps(){return fps;},get scale(){return scale;},cam:()=>cam,ck:()=>ck,applyTheme,placeGate,givePerk,crash,ui,resetRun,sim(n,dt=1/60){for(let i=0;i<n;i++)step(dt);return[Math.round(P.s),G.mode,G.helm];},run(n,dt=.033){for(let i=0;i<n;i++){step(dt);terr.update(P.s,1e9);}R.info.reset();render(dt);},jump(s){for(const f of path.flights)if(s>f.a-40&&s<f.b+80)s=f.a-40;P.fl=null;P.s=s;P.x=path.at(path.X,s);P.y=path.H(s,P.x);P.psi=P.phi=Math.atan(path.at(path.DX,s));P.air=false;P.v=22;G.oi=0;G.bi=0;riv.s=s+16;riv.air=false;riv.y=path.trailY(riv.s);riv.pv=0;terr.loadAll(s);street.last=-1e9;G.cl=s>C0;G.em=s>C1+30;G.arr=s>BOT;let i=0;while(path.gateS(i)<s)i++;placeGate(i);}};
+window.__g={touch,DEV,snd,F,startFly,view,setMode,reseed(s){seed=s;path=mkPath();save.bestS=save.h.bestS=0;resetRun();},setPath(){terr.setPath(path);},missing,lang,predict,G,P,save,U,get path(){return path;},get terr(){return terr;},get city(){return city;},get post(){return post;},R,riv,step,render,frameOnce,start,inp,keys,get fps(){return fps;},get scale(){return scale;},cam:()=>cam,ck:()=>ck,applyTheme,placeGate,givePerk,crash,ui,resetRun,sim(n,dt=1/60){for(let i=0;i<n;i++)step(dt);return[Math.round(P.s),G.mode,G.helm];},run(n,dt=.033){for(let i=0;i<n;i++){step(dt);terr.update(P.s,1e9);}R.info.reset();render(dt);},jump(s){for(const f of path.flights)if(s>f.a-40&&s<f.b+80)s=f.a-40;P.fl=null;P.s=s;P.x=path.at(path.X,s);P.y=path.H(s,P.x);P.psi=P.phi=Math.atan(path.at(path.DX,s));P.air=false;P.v=22;G.oi=0;G.bi=0;riv.s=s+16;riv.air=false;riv.y=path.trailY(riv.s);riv.pv=0;terr.loadAll(s);street.last=-1e9;G.cl=s>C0;G.em=s>C1+30;G.arr=s>BOT;let i=0;while(path.gateS(i)<s)i++;placeGate(i);}};
 boot().catch(e=>{console.error(e);ui.fail(e);});

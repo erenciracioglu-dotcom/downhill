@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {rng,clamp} from './util.js';
+import {rng,clamp,DEV} from './util.js';
 import {L,W0,RF,ZO,BOT,FSL} from './path.js';
 import {mat} from './glsl.js';
 // Kafes yüzeyi ~96 m'lik mahalle karolarıyla döşenir. Bir kirişin eninde ~25 bina: devasalık hissi buradan gelir.
@@ -21,7 +21,7 @@ function layout(seed,kind,U_,V_,inside){const r=rng(seed),o=[],ok=(x,z)=>!inside
    if(pal)B(cx,z,a,rd*.38,hr*1.15,'pal');else if(q>.972)B(cx,z,Math.min(a,5),5,22+r()*11,'tow');else if(q>.955)B(cx,z,a,rd*.4,hr*1.2,'dome');
    else{const two=r()<.75;if(two){B(cx,z-rd*.225,a,rd*.215,hr*(.75+r()*.6),'h');B(cx,z+rd*.225,a,rd*.215,hr*(.75+r()*.6),'h');}else B(cx,z,a,rd*.42,hr*(.9+r()*.6),'h',r()<.4?1:0);}}}
  return o;}
-const U4=96;function build(list,lod,slab){const P=[],N=[],A=[],B=[],SN=[],I=[];
+const U4=96,V_4=TV/4;function build(list,lod,slab){const P=[],N=[],A=[],B=[],SN=[],I=[];
  const v=(p,n,u,h,id,t,H)=>{P.push(p[0],p[1],p[2]);N.push(n[0]*127,n[1]*127,n[2]*127,0);A.push(u,h);B.push(id,t,H);return P.length/3-1;};
  const quad=(a,b,c,d,n,us,hs,id,t,H)=>{const i=v(a,n,us[0],hs[0],id,t,H);v(b,n,us[1],hs[1],id,t,H);v(c,n,us[2],hs[2],id,t,H);v(d,n,us[3],hs[3],id,t,H);I.push(i,i+1,i+2,i,i+2,i+3);};
  const Y=[0,1,0];
@@ -34,7 +34,8 @@ const U4=96;function build(list,lod,slab){const P=[],N=[],A=[],B=[],SN=[],I=[];
  const dome=(c,X,Z,a,h0,id,t,K=10,R=5)=>{let pr=null;for(let j=0;j<=R;j++){const f=j/R*1.5708,row=[];for(let i=0;i<=K;i++){const q=i/K*6.2832;const n=nrm(add(add(mul(X,Math.cos(q)*Math.cos(f)),Z,Math.sin(q)*Math.cos(f)),Y,Math.sin(f)));row.push(v(add(add(c,Y,h0),n,a),n,q*a,f*a,id,t,h0));}if(pr)for(let i=0;i<K;i++)I.push(pr[i],pr[i+1],row[i+1],pr[i],row[i+1],row[i]);pr=row;}spire(add(c,Y,h0+a*.9),X,Z,a*.09,0,a*.9,id,2);};
  slab(v,I);
  const X0=[1,0,0],Z0=[0,0,1];
- if(lod===4){const g=[[],[],[],[],[],[]];for(const b of list)if(b.k!=='tree')g[(b.z>0?3:0)+(b.x<-U4/6?0:b.x<U4/6?1:2)].push(b);for(const q of g){if(!q.length)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,h=0;for(const b of q){x0=Math.min(x0,b.x-b.a);x1=Math.max(x1,b.x+b.a);z0=Math.min(z0,b.z-b.b);z1=Math.max(z1,b.z+b.b);h+=b.h;}h=h/q.length*1.2;const c=[(x0+x1)/2,0,(z0+z1)/2];box(c,X0,Z0,(x1-x0)/2,(z1-z0)/2,h,q[0].id,0,-1,11);const t=q.reduce((a,b)=>b.h>a.h?b:a);if(t.h>20)spire([t.x,0,t.z],X0,Z0,5,h,h+22,t.id,2);}}
+ if(lod===5){for(const sg of[-1,1]){const q=list.filter(b=>b.k!=='tree'&&(b.z>0?1:-1)===sg);if(!q.length)continue;let h=0;for(const b of q)h+=b.h;h=h/q.length*(1.15+.25*sg*(q[0].q-.5));const xs=q.map(b=>b.x),x0=Math.min(...xs)-4,x1=Math.max(...xs)+4;box([(x0+x1)/2,0,sg*V_4],X0,Z0,(x1-x0)/2,V_4*.72,h,q[0].id,0,-1,11);}}
+ else if(lod===4){const g=[[],[],[],[],[],[]];for(const b of list)if(b.k!=='tree')g[(b.z>0?3:0)+(b.x<-U4/6?0:b.x<U4/6?1:2)].push(b);for(const q of g){if(!q.length)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,h=0;for(const b of q){x0=Math.min(x0,b.x-b.a);x1=Math.max(x1,b.x+b.a);z0=Math.min(z0,b.z-b.b);z1=Math.max(z1,b.z+b.b);h+=b.h;}h=h/q.length*1.2;const c=[(x0+x1)/2,0,(z0+z1)/2];box(c,X0,Z0,(x1-x0)/2,(z1-z0)/2,h,q[0].id,0,-1,11);const t=q.reduce((a,b)=>b.h>a.h?b:a);if(t.h>20)spire([t.x,0,t.z],X0,Z0,5,h,h+22,t.id,2);}}
  else if(lod===3){ // uzak: sıra sıra kütleler
   const g=new Map();for(const b of list){if(b.k==='tree')continue;if(b.k==='tow'||b.k==='cath'||b.k==='dome'){const c=[b.x,0,b.z],w=b.k==='tow'?b.a*.7:b.a;box(c,X0,Z0,w,b.b,b.h,b.id,0,-1,null);spire(c,X0,Z0,b.k==='tow'?w*1.1:b.b*.8,b.h,b.h+(b.k==='tow'?13:18),b.id,2);continue;}
    const key=Math.round(b.z/16.2)+'_'+Math.floor(b.x/24);const e=g.get(key)||g.set(key,{x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,h:0,n:0,id:b.id,q:b.q}).get(key);e.x0=Math.min(e.x0,b.x-b.a);e.x1=Math.max(e.x1,b.x+b.a);e.z0=Math.min(e.z0,b.z-b.b);e.z1=Math.max(e.z1,b.z+b.b);e.h+=b.h;e.n++;}
@@ -97,7 +98,8 @@ void main(){float dist=length(uEye-vW);float fa=1.-smoothstep(${(L*3.3).toFixed(
  c+=em*mix(.62,1.5,uNight)*mix(vec3(1.,.86,.62),mix(vec3(1.,.60,.22),vec3(1.,.82,.55),step(.82,h3)),.6);
  gl_FragColor=vec4(haze(c,vW),fa);}`,{},{side:THREE.DoubleSide,transparent:true,depthWrite:true,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor});
 export class City{
- constructor(scene){this.mat=cityMat();this.im=[];this.q=1;
+ constructor(scene){this.mat=cityMat();this.im=[];this.q=DEV.lo?.55:1;const bl=l=>DEV.lo?l+1:l; // telefonda her kademe bir kaba model kullanır
+
   // --- bir düğümün karoları: konum, eksenler, sınıf
   const ax=[[1,0,0],[0,1,0],[0,0,1]],T=[];
   for(let a=0;a<3;a++)for(const sa of[-1,1])for(let k=1;k<3;k++){const b=(a+k)%3,c=3-a-b;for(const sb of[-1,1])for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const X=mul(ax[a],sa),Y=mul(ax[b],sb),Z=ax[c];T.push({p:add(add(mul(X,D0+(i+.5)*TU),Y,W0),Z,(j-1)*TV),X,Y,Z,w:0});}}
@@ -107,7 +109,7 @@ export class City{
   this.nT=T.length;const F=(k,n)=>new Float32Array(n);this.T=T;this.TM=new Float32Array(T.length*16);T.forEach((t,i)=>{const o=i*16;this.TM.set([...t.X,0,...t.Y,0,...t.Z,0,...t.p,1],o);});
   this.TC=new Float32Array(T.length*3);T.forEach((t,i)=>{const c=t.w?add(add(t.p,t.X,RF*.3),t.Z,RF*.3):t.p;this.TC.set(c,i*3);});
   // --- geometriler [lod][tür]; son tür köşe dolgusu
-  const cap=[90,420,1500,2600,9000];this.cap=cap;for(let l=0;l<5;l++)for(let k=0;k<=KINDS;k++){let g;if(l>2&&k<KINDS&&k%3){this.im.push(null);continue;}if(k<KINDS)g=build(layout(17+k*31,k,TU,TV),l,flatSlab(TU,TV));else{const ins=(x,z)=>Math.hypot(RF/2-x,RF/2-z)>RF+9&&x>-RF/2+4&&z>-RF/2+4;const li=layout(777,0,RF,RF,ins).map(b=>({...b,x:b.x+RF/2,z:b.z+RF/2,a:Math.min(b.a,8),b:Math.min(b.b,8)}));g=build(li,l,webSlab);}
+  const cap=[90,420,1500,2600,9000];this.cap=cap;for(let l=0;l<5;l++)for(let k=0;k<=KINDS;k++){let g;if(l>2&&k<KINDS&&k%3){this.im.push(null);continue;}if(k<KINDS)g=build(layout(17+k*31,k,TU,TV),bl(l),flatSlab(TU,TV));else{const ins=(x,z)=>Math.hypot(RF/2-x,RF/2-z)>RF+9&&x>-RF/2+4&&z>-RF/2+4;const li=layout(777,0,RF,RF,ins).map(b=>({...b,x:b.x+RF/2,z:b.z+RF/2,a:Math.min(b.a,8),b:Math.min(b.b,8)}));g=build(li,bl(l),webSlab);}
    const m=new THREE.InstancedMesh(g,this.mat,cap[l]);m.count=0;m.frustumCulled=false;m.renderOrder=-l;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);this.im.push(m);}
   // dipteki şehrin zemini: karoların altındaki sokak düzlemi
   {const g=new THREE.PlaneGeometry(1,1,1,24);g.rotateX(-Math.PI/2);this.fu={uYB:{value:0}};this.fm=new THREE.Mesh(g,mat(`uniform float uYB;varying vec3 vW;void main(){vec3 p=vec3(position.x*11000.+uEye.x,0.,position.z*11000.+uEye.z);p.y=uYB-${FSL.toFixed(3)}*max(-p.z-${BOT.toFixed(1)},0.)-5.;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,`varying vec3 vW;void main(){vec4 a=texture2D(uNoise,vW.xz*.004),b=texture2D(uNoise,vW.xz*.021);vec3 c=mix(vec3(.24,.22,.18),vec3(.38,.33,.25),b.g);c=mix(c,vec3(.060,.125,.030),smoothstep(.48,.58,a.r*.6+b.r*.4));vec3 v=normalize(uEye-vW);gl_FragColor=vec4(haze(light(c,vec3(0.,1.,0.),v,.95,1.,.8),vW),1.);}`,this.fu));this.fm.frustumCulled=false;this.fm.visible=false;this.fm.renderOrder=-8;scene.add(this.fm);}

@@ -61,3 +61,6 @@ export function merge(list){const P=[],N=[],C=[],I=[];let o=0;for(const g of lis
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('aCol',new THREE.Float32BufferAttribute(C,4));G.setIndex(I);return G;}
 export function rod(a,b,r,c,rough=.4,seg=10,r2=r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),g=new THREE.CylinderGeometry(r2,r,d.length(),seg,1);g.translate(0,d.length()/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(...a);return paint(g,c,rough);}
 export function tube(pts,r,c,rough=.4,seg=40,rs=10){return paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),seg,r,rs),c,rough);}
+
+// aygıt: dokunmatik kumanda ve telefon için hafif görüntü (?touch, ?lo, ?hq ile zorlanır)
+export const DEV=(()=>{if(typeof matchMedia==='undefined')return{touch:false,lo:false};const q=new URLSearchParams(location.search),t=q.has('touch')||(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches);return{touch:t,lo:(t||q.has('lo'))&&!q.has('hq')};})();

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {clamp,lerp,sstep,rng,noise,hash2} from './util.js';
+import {clamp,lerp,sstep,rng,noise,hash2,DEV} from './util.js';
 import {mat,solidMat} from './glsl.js';
 import {BOT} from './path.js';
 const CL=48;
@@ -61,6 +61,7 @@ ${cityOn?/*glsl*/` if(vD.w>.01){ // arnavut kaldırımı
  float tr=pow(max(dot(-v,uSun),0.),3.)*(1.-dm)*(1.-rockM);
  vec3 c=light(a,n,v,.92,vis,ao)+a*uSunCol*tr*.5*vis;
  gl_FragColor=vec4(haze(c,vW),1.);}`);
+const GN=DEV.lo?6500:17000; // kesit başına çim öbeği
 export class Terrain{
  constructor(scene,path,models){this.scene=scene;this.path=path;this.models=models;this.mat=terrMat(false);this.matC=terrMat(true);this.chunks=new Map();this.jobs=[];this.dirty=true;
   const idx={};this.idx=idx;for(const rows of[96,24,8]){const I=[];for(let r=0;r<rows;r++)for(let c=0;c<NC-1;c++){const a=r*NC+c,b=a+1,e=a+NC,f=e+1;I.push(a,b,e,b,f,e);}idx[rows]=new THREE.BufferAttribute(new Uint32Array(I),1);}
@@ -116,7 +117,7 @@ export class Terrain{
   for(let i=0;i<16;i++){const s=(k+r())*CL,sd=r()<.5?-1:1;const W=P.at(sd<0?P.WL:P.WR,s);if(P.gz(s)>0)continue;const off=W+1.5+r()*4;if(off<4)continue;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);if(noise(x/12,s/12)<.5)continue;add('bush',s,x,P.H(s,x)-.2,.35+r()*.5,r()*6.28);}
   return out;}
  *growGrass(k){const P=this.path,r=rng(P.seed*17+k*31+9),A=[];if(k<0||(k+1)*CL>BOT-6)return new Float32Array(0);const s0=k*CL,x0=P.at(P.X,Math.max(0,s0)),y0=P.lineY(s0);
-  for(let i=0;i<17000;i++){const s=(k+r())*CL,w=P.at(P.W,s),sd=r()<.5?-1:1,off=w*.86+Math.pow(r(),1.45)*15;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);
+  for(let i=0;i<GN;i++){const s=(k+r())*CL,w=P.at(P.W,s),sd=r()<.5?-1:1,off=w*.86+Math.pow(r(),1.45)*15;const x=P.at(P.X,s)+sd*off/P.at(P.C,s);
    const pat=noise(x*.9,s*.9);if(off<w+.6&&pat<.55)continue;const y=P.H(s,x),yy=P.H(s,x+.5*sd);if(Math.abs(yy-y)>.55||Math.abs(P.H(s,x-.5*sd)-y)>.55)continue;
    const fl=r()<.018*sstep(.45,.7,noise(x/14,s/14))*2.2?1+(r()<.3?1:0):0;
    A.push(x-x0,y-y0-.02,-(s-s0),(.05+.085*r()*r()+.07*pat)*(fl?1.5:1),r()*6.28,r(),fl,(yy-y)*2*sd);if((i&255)===255)yield;}
@@ -124,8 +125,8 @@ export class Terrain{
  rebuild(s){const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
   const cnt={};for(const k in this.inst)cnt[k]=0;
   const put=(k,x,y,z,sz,ry,h,sy=1)=>{const im=this.inst[k];if(!im||cnt[k]>=im.instanceMatrix.count)return;e.set(0,ry,0);q.setFromEuler(e);v.set(x,y,z);sc.set(sz,sz*sy,sz);m4.compose(v,q,sc);const i=cnt[k]++;m4.toArray(im.instanceMatrix.array,i*16);im.geometry.attributes.aInst.setXYZW(i,h,0,0,0);};
-  for(const c of this.chunks.values()){if(!c.sc)continue;const near=c.k*CL-s<96;
-   for(const t of['tree','pine','bush'])for(let a=c.sc[t],i=0;i<a.length;i+=6)put(near?t:(t+'L'),a[i],a[i+1],a[i+2],a[i+3],a[i+4],a[i+5],.85+a[i+5]*.4);
+  for(const c of this.chunks.values()){if(!c.sc)continue;const near=c.k*CL-s<96&&!DEV.lo,far=c.k*CL-s,thin=!DEV.lo||far<260?1:far<800?.5:.22;
+   for(const t of['tree','pine','bush'])for(let a=c.sc[t],i=0;i<a.length;i+=6)if(thin===1||(a[i+5]*7.13)%1<thin)put(near?t:(t+'L'),a[i],a[i+1],a[i+2],a[i+3],a[i+4],a[i+5],.85+a[i+5]*.4);
    if(c.k*CL-s<140)for(let a=c.sc.stone,i=0;i<a.length;i+=6)put('stone',a[i],a[i+1],a[i+2],a[i+3],a[i+4],a[i+5],.6+a[i+5]*.4);}
   for(const k of['tree','treeL','pine','pineL','bush','bushL','stone']){const im=this.inst[k];if(!im)continue;im.count=cnt[k];im.instanceMatrix.needsUpdate=true;im.geometry.attributes.aInst.needsUpdate=true;}
   // çim
@@ -134,11 +135,11 @@ export class Terrain{
   g.instanceCount=n;A.needsUpdate=B.needsUpdate=true;}
 }
 function makeGrass(){const g=new THREE.InstancedBufferGeometry(),P=[],I=[];const r=rng(4);
- for(let b=0;b<10;b++){const a=r()*6.28,rd=.02+r()*.17,x=Math.cos(a)*rd,z=Math.sin(a)*rd,w=.0052+r()*.0035,h=.65+r()*.5,ln=(r()-.3)*.55,q=r()*6.28;const o=P.length/4;
+ for(let b=0;b<(DEV.lo?6:10);b++){const a=r()*6.28,rd=.02+r()*.17,x=Math.cos(a)*rd,z=Math.sin(a)*rd,w=(.0052+r()*.0035)*(DEV.lo?1.9:1),h=.65+r()*.5,ln=(r()-.3)*.55,q=r()*6.28;const o=P.length/4;
   for(const[t,ww]of[[0,1],[.55,.75],[1,0]]){const l=ln*t*t;for(const sd of ww?[-1,1]:[0])P.push(x+Math.cos(q)*w*ww*sd+Math.cos(a)*l*.3,h*t,z+Math.sin(q)*w*ww*sd+Math.sin(a)*l*.3,b);}
   I.push(o,o+1,o+2,o+1,o+3,o+2,o+2,o+3,o+4);}
  g.setAttribute('position',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Float32Array(P),4),3,0));g.setAttribute('aB',new THREE.InterleavedBufferAttribute(g.attributes.position.data,1,3));g.setIndex(I);
- const N=64000;for(const k of['iA','iB']){const a=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);}g.instanceCount=0;
+ const N=DEV.lo?26000:64000;for(const k of['iA','iB']){const a=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);}g.instanceCount=0;
  const m=new THREE.Mesh(g,mat(/*glsl*/`
 attribute vec4 iA,iB;attribute float aB;varying vec3 vC,vW,vN;varying float vS;
 void main(){float c=cos(iB.x),s=sin(iB.x);vec3 p=position;float fl=iB.z;float h=iA.w;if(fl>.5&&aB>3.5)h*=.55;

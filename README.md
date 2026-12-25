@@ -56,6 +56,19 @@ In the air with the wingsuit:
 
 Let go of everything and you glide safely. Rings, and flying close to grass and rock, are where the points are.
 
+On a phone or tablet:
+
+| | Touch |
+|---|---|
+| Steer | left thumb, a stick appears wherever you put it down |
+| Drift, or climb in the air | pull the stick down |
+| Front flip, or dive with the wingsuit | push the stick up |
+| Jump, higher jump | tap JUMP, hold it |
+| Backflip | tap JUMP again in the air |
+| Boost, barrel roll, tuck | the buttons on the right |
+
+You pedal by yourself, and the game helps a little with steering. Phones get lighter graphics. Add `?hq` to the address for the full version.
+
 ## Offline
 
 `index.html` is the whole game: no server, install or internet needed. Download it and open it. All art is drawn in code and all sound is synthesised. Progress stays in your browser. The online page counts visits with [GoatCounter](https://www.goatcounter.com).
