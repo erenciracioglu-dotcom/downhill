@@ -1,7 +1,7 @@
 export const PERKS=[
  {k:'spring',i:'🦘',n:'KANGURU YAYI',d:'Zıplama +%30',c:'#2f6b3a',max:4},
  {k:'glide',i:'🦅',n:'KARTAL PELERİN',d:'Havada daha uzun kal',c:'#23618f',max:4},
- {k:'adre',i:'☕',n:'DUBLE ESPRESSO',d:'Adrenalin +%40',c:'#6b3f22',max:4},
+ {k:'adre',i:'☕',n:'DUBLE ESPRESSO',d:'Hız tavanı +10 km/s',c:'#6b3f22',max:4},
  {k:'grip',i:'🐐',n:'KEÇİ LASTİĞİ',d:'Dönüş +%18, çim yavaşlatmaz',c:'#5b6b2a',max:3},
  {k:'magnet',i:'🧲',n:'ÇAN MIKNATISI',d:'Çanlar sana uçar',c:'#8a2a3c',max:3},
  {k:'helmet',i:'⛑️',n:'YEDEK KASK',d:'+1 düşme hakkı',c:'#a3421f'},

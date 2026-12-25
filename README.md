@@ -7,6 +7,7 @@
 You are on a mountain bike, on a thin ridge, inside an endless lattice of cities. Houses hang from the ceiling, clouds drift over farmland far below, and the only way is down.
 
 - **Speed you can feel.** Crest a roll, the ground drops away and you are in the air for seconds. A good boost takes you past 200 km/h.
+- **Adrenaline is your speed.** It climbs as you go faster. When it hits the top you cannot go any faster until it drops. Combos raise the ceiling.
 - **Combos up to ×10.** Flips, drifts, close calls and perfect landings feed the multiplier, and the music builds with it, layer by layer. It is composed as you ride, with its own key and instruments for every time of day.
 - **Pick a gate without stopping.** Three gates, three upgrades that last the run. One of them is always a mystery. It has been known to rain sheep.
 - **Crates in the workshop.** Spend the bells you collect on nine permanent parts. You find out what is inside when it opens.
@@ -25,8 +26,8 @@ You are on a mountain bike, on a thin ridge, inside an endless lattice of cities
 | | Keyboard | Gamepad |
 |---|---|---|
 | Steer | A D or ← → | left stick |
-| Small hop | tap Space | A |
-| Big jump | hold Space, release at the lip | A |
+| Jump | Space, you leave the ground the moment you press | A |
+| Higher jump | keep holding Space, or press right at the lip | A |
 | Perfect landing | tap Space just before touchdown | A |
 | Drift (brakes on straights) | S or ↓ | B or left trigger |
 | Adrenaline boost | Shift | X or right trigger |

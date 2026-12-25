@@ -66,7 +66,9 @@ export class Path{
  f_sheep(s,r,dif){const n=5+Math.floor(r()*6+dif*4),gap=(r()-.5)*2.4,dir=r()<.5?1:-1;let k=0;for(let i=0;i<n*3&&k<n;i++){const d=(r()-.5)*26;if(Math.abs(d-gap)<1.5-dif*.3)continue;this.obs.push({t:'sheep',s:s+r()*5+d*.25*dir,d,r:.55,h:1.0,ph:r()*6,dir});k++;}
   this.obs.push({t:'sheep',s:s+r()*3,d:gap+1.75,r:.55,h:1,ph:r()*6,dir});this.obs.push({t:'sheep',s:s+r()*3,d:gap-1.75,r:.55,h:1,ph:r()*6,dir});this.bell(s-2,gap,1);this.bell(s+4,gap,1);}
  f_rocks(s,r,dif){const n=2+Math.floor(r()*2+dif*2);let d=(r()<.5?-1:1);for(let i=0;i<n;i++){this.obs.push({t:'rock',s:s+i*lerp(13,10,dif),d:d*(.55+r()*.5),r:.6+r()*.25,h:.8+r()*.4});this.bell(s+i*lerp(13,10,dif),-d*1.0,1);d=-d;}}
- f_logs(s,r){this.obs.push({t:'log',s,d:0,r:.32,h:.55,wide:3.4});this.bell(s,0,2);if(r()<.5)this.obs.push({t:'log',s:s+20,d:0,r:.32,h:.55,wide:3.4});}
+ // kütük yalnız uzaktan görülebildiği yere konur: 55 m geriden bakınca önü tümsekle kapanmamalı
+ clear(s,back=55){const ty=this.trailY(s)+.45;for(const d of[back,back*.7,back*.45]){const ey=this.trailY(s-d)+1.7;for(let q=3;q<d-1;q+=2.5)if(this.trailY(s-d+q)>ey+(ty-ey)*q/d-.12)return false;}return true;}
+ f_logs(s,r){let q=s;while(q<s+42&&!(this.clear(q)&&this.gz(q)===0&&this.at(this.kf,q)===0))q+=3;if(q>=s+42)return;const L1=o=>{this.obs.push({t:'log',s:o,d:0,r:.32,h:.55,wide:3.4});this.bell(o,0,2);};L1(q);if(r()<.4&&this.clear(q+26,40)&&this.gz(q+26)===0&&q+26<s+50)L1(q+26);}
  f_hikers(s,r){const side=r()<.5?-1:1,n=1+Math.floor(r()*3);for(let i=0;i<n;i++)this.obs.push({t:'hiker',s:s+i*1.6,d:side*(1.9+r()*1.4+i*.3),r:.3,h:1.7,ph:r()*6,v:Math.floor(r()*3)});}
  f_bellrun(s,r){const a=(r()-.5)*1.6,n=6;for(let i=0;i<n;i++)this.bell(s+i*3.2,a*Math.sin(i/n*Math.PI),.95);}
  bell(s,d,h){this.bells.push({s,d,h});}
