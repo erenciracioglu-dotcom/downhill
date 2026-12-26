@@ -37,8 +37,9 @@ Inspired by a video by [@HopeMamaqzc](https://x.com/HopeMamaqzc). The wingsuit m
 | Steer | A D or ← → | left stick |
 | Jump | Space, you leave the ground the moment you press | A |
 | Higher jump | keep holding Space, or press right at the lip | A |
+| Charge jump (switch in the menu, off by default) | hold Space to build power, release to jump | A |
 | Perfect landing | tap Space just before touchdown | A |
-| Drift (brakes on straights) | S or ↓ | B or left trigger |
+| Drift (brakes on straights) | C, S or ↓ | B or left trigger |
 | Adrenaline boost | Shift | X or right trigger |
 | Flip in the air | tap W or S | stick up or down |
 | 360 in the air | tap Q or E | bumpers |
@@ -96,4 +97,4 @@ Uses [three.js](https://threejs.org) (MIT, see `THIRD_PARTY.md`).
 
 ## Türkçe
 
-Sonsuz bir şehir kafesinin içinde, ince bir sırtın üstünde dağ bisikletiyle aşağı iniyorsun. Evler tavandan sarkıyor, bulutlar çok aşağıda. Tümsekten zıpla, takla at, virajda drift yap, kapılardan geçerek güç topla, çanlarla gizemli sandıkları aç. Aşağıda bir dip var ama çok uzakta, orada ne olduğunu söylemiyoruz. Menüden iki moddan birini seç: baştan sona bisiklet, ya da sırt bitince uçurumdan atlayıp wingsuit ile karşı sırta uçtuğun Bisiklet + Wingsuit. İlham kaynağı, [@HopeMamaqzc](https://x.com/HopeMamaqzc) tarafından paylaşılan bir video. Wingsuit modunu [@ideaoracle](https://x.com/ideaoracle) kullanıcısının gönderisinden esinlenerek geliştirdik. Oyun Türkçe ve İngilizce oynanır; dili menüden ya da L tuşuyla değiştirebilirsin.
+Sonsuz bir şehir kafesinin içinde, ince bir sırtın üstünde dağ bisikletiyle aşağı iniyorsun. Evler tavandan sarkıyor, bulutlar çok aşağıda. Tümsekten zıpla, takla at, virajda drift yap, kapılardan geçerek güç topla, çanlarla gizemli sandıkları aç. Aşağıda bir dip var ama çok uzakta, orada ne olduğunu söylemiyoruz. Menüden iki moddan birini seç: baştan sona bisiklet, ya da sırt bitince uçurumdan atlayıp wingsuit ile karşı sırta uçtuğun Bisiklet + Wingsuit. İlham kaynağı, [@HopeMamaqzc](https://x.com/HopeMamaqzc) tarafından paylaşılan bir video. Wingsuit modunu [@ideaoracle](https://x.com/ideaoracle) kullanıcısının gönderisinden esinlenerek geliştirdik. Şarjlı zıplamayı sevenler menüden açabilir: Boşluk'u basılı tut, bırakınca zıpla. Oyun Türkçe ve İngilizce oynanır; dili menüden ya da L tuşuyla değiştirebilirsin.

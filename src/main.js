@@ -22,7 +22,7 @@ const canvas=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
 R.autoClear=false;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.info.autoReset=false;
 const store={get(k,d){try{const v=localStorage.getItem('downhill.'+k);return v===null?d:JSON.parse(v);}catch{return d;}},set(k,v){try{localStorage.setItem('downhill.'+k,JSON.stringify(v));}catch{}}};
-const save=Object.assign({best:0,bestS:0,bells:0,shop:0,runs:0,miss:[0,1,2],prog:{},music:true,fast:0,known:{},mode:'bike',flown:0,h:{best:0,bestS:0,bottom:0}},store.get('save',{}));
+const save=Object.assign({best:0,bestS:0,bells:0,shop:0,runs:0,miss:[0,1,2],prog:{},music:true,fast:0,known:{},mode:'bike',flown:0,charge:false,h:{best:0,bestS:0,bottom:0}},store.get('save',{}));
 const persist=()=>store.set('save',save);
 if(Q.get('mode'))save.mode=Q.get('mode')==='wingsuit'?'hybrid':'bike';
 const rec=()=>save.mode==='hybrid'?save.h:save; // rekorlar modlara göre ayrı
@@ -44,7 +44,7 @@ const inp={st:0,jump:false,drift:false,boost:false,up:false,down:false,sl:false,
 const has=i=>save.shop>i;
 const perk=k=>G.perks?.[k]||0;
 
-function resetRun(s0=4){for(const f of path.flights){f.gp={};for(const q of f.rings)q.got=0;for(const q of f.spires)q.ps=0;}ui.fly(false,true);for(const k of['b1','b2','b3','leaped','tf','rw','st','br'])G[k]=undefined;Object.assign(P,{fl:null,s:s0,x:path.at(path.X,s0),y:0,vy:0,psi:Math.atan(path.at(path.DX,s0)),phi:0,v:9,steer:0,lean:0,air:false,airT:0,charge:0,tk:{flip:{},spin:{}},flip:0,spin:0,flipV:0,spinV:0,drift:0,driftDir:0,boost:0,inv:0,slope:-.3,bob:0,bobV:0,jw:true,jb:0,hold:0,hopT:0,pit:-.35,hopAt:-9,fallT:0,rough:0,yaw:0,flips:0,spins:0,peak:0,ds:0});
+function resetRun(s0=4){for(const f of path.flights){f.gp={};for(const q of f.rings)q.got=0;for(const q of f.spires)q.ps=0;}ui.fly(false,true);for(const k of['b1','b2','b3','leaped','tf','rw','st','br'])G[k]=undefined;Object.assign(P,{fl:null,s:s0,x:path.at(path.X,s0),y:0,vy:0,psi:Math.atan(path.at(path.DX,s0)),phi:0,v:9,steer:0,lean:0,air:false,airT:0,charge:0,tk:{flip:{},spin:{}},flip:0,spin:0,flipV:0,spinV:0,drift:0,driftDir:0,boost:0,inv:0,slope:-.3,bob:0,bobV:0,jw:true,absd:true,jb:0,hold:0,hopT:0,pit:-.35,hopAt:-9,fallT:0,rough:0,yaw:0,flips:0,spins:0,peak:0,ds:0});
  P.phi=P.psi;P.y=path.H(P.s,P.x);
  Object.assign(G,{score:0,chain:0,mult:1,comboT:0,adr:0,helm:2+(has(2)?1:0),bells:0,perks:{},stat:{near:0,air:0,drift:0,sheep:0,flip:0,rival:0,bell:0,gate:0,maxV:0,hop:0,perf:0},gate:0,lipT:-9,oi:0,bi:0,tumble:0,hurt:0,flash:0,rivalN:0,recordHit:false,cl:s0>C0,em:s0>C1,arr:s0>BOT,conf:0,theme:Math.floor(s0/1720),hot:false,slow:0,overT:0,km:0,fly:[],missDone:[],gotPerk:null});
  for(const o of path.obs){o.hit=0;o.pass=0;o.fx=0;}for(const b of path.bells)b.got=0;
@@ -146,7 +146,7 @@ function autopilot(){if(P.fl){const f=P.fl,q=P.s+P.v*.9,g=f.at(q),x=path.at(path
  inp.boost=G.mode==='run'&&!G.hot&&P.v<44&&Math.abs(path.at(path.K,P.s+25))<.01;inp.up=inp.down=inp.sl=inp.sr=inp.drift=false;}
 // telefonda destek: şeridini korur, önündeki kayadan uzaklaşır, uçuşta halkaya doğru çeker; parmak sert dönünce karışmaz
 function assistD(q){const d0=P.d||0;if(P.fl)return lerp(d0,P.fl.at(q).d,.55);let bd=d0*.86,bc=1e9;for(let k=-4;k<=4;k++){const d=d0*.86+k*.4;let c=Math.abs(k)*.22+Math.max(0,Math.abs(d)-2.2)*.8;for(let i=G.oi;i<path.obs.length;i++){const o=path.obs[i];if(o.s>P.s+44)break;if(o.s<P.s||o.hit||o.t==='hiker'||o.t==='log')continue;const w=Math.abs(o.d-d);if(w<1.35)c+=(1.35-w)*6;}if(c<bc){bc=c;bd=d;}}return bd;}
-function readInput(){const k=(...a)=>a.some(c=>keys[c]);let st=(k('KeyD','ArrowRight')?1:0)-(k('KeyA','ArrowLeft')?1:0);inp.jump=k('Space')||touch.jump;inp.drift=k('KeyS','ArrowDown','ControlLeft');inp.boost=k('ShiftLeft','ShiftRight','KeyF')||touch.boost;inp.up=k('KeyW','ArrowUp');inp.down=k('KeyS','ArrowDown');inp.sl=k('KeyQ');inp.sr=k('KeyE');
+function readInput(){const k=(...a)=>a.some(c=>keys[c]);let st=(k('KeyD','ArrowRight')?1:0)-(k('KeyA','ArrowLeft')?1:0);inp.jump=k('Space')||touch.jump;inp.drift=k('KeyC','KeyS','ArrowDown');inp.boost=k('ShiftLeft','ShiftRight','KeyF')||touch.boost;inp.up=k('KeyW','ArrowUp');inp.down=k('KeyS','ArrowDown');inp.sl=k('KeyQ');inp.sr=k('KeyE');
  if(DEV.touch){ // sol başparmak: yön, çek: drift/tırman, it: dal/ön takla. Pedal kendiliğinden çevrilir
   const up=touch.y<-.5,dn=touch.y>.52;if(P.air)inp.up=inp.up||up;else inp.up=inp.up||!dn;if(dn){inp.down=true;if(!P.air||P.fl)inp.drift=true;}
   if(touch.st)st=touch.st;if(G.mode==='run'&&!(dn&&!P.air)&&!(P.fl&&F.ch)){const la=6+P.v*.42,q=P.s+la,d=assistD(q),x=path.at(path.X,q)+d/path.at(path.C,q);st=clamp(st+clamp(angd(Math.atan2(x-P.x,la),P.phi)*3.4,-1,1)*.62*(1-Math.min(1,Math.abs(st)*1.1)),-1,1);} // hafif yol tutma
@@ -160,7 +160,7 @@ const touch={st:0,y:0,jump:false,boost:false};
 const gY=(s)=>{const pa=path;return pa.gaps.some(f=>s>f.a-3&&s<f.b+3)?pa.lineY(s):pa.trailY(s);};
 function startFly(f){const g=f.at(P.s);P.fl=f;Object.assign(F,{t:0,gam:Math.atan2(clamp(P.vy,-22,9),Math.max(P.v,12)),bank:0,roll:0,rollD:1,tuck:0,near:99,px:0,rg:f.rings.filter(r=>r.got).length,ch:0,wUp:inp.up,sUp:inp.down||inp.drift,wob:0,eye:1.55,sc:0,low:0,bx:P.x,by:P.y,bs:P.s,bvy:P.vy+1.5,bv:P.v*.8,bt:0,pull:0,guide:g});
  if(riv.s-P.s>36&&!riv.passed){riv.s=P.s+32;riv.was=0;riv.sy=0;}
- P.air=true;P.airT=0;P.y+=.2;P.v=Math.max(P.v,24);for(const ax of['flip','spin'])P.tk[ax].on=false;P.fl0={flip:P.flip,spin:P.spin};P.drift=0;P.hold=0;
+ P.charge=0;P.air=true;P.airT=0;P.y+=.2;P.v=Math.max(P.v,24);for(const ax of['flip','spin'])P.tk[ax].on=false;P.fl0={flip:P.flip,spin:P.spin};P.drift=0;P.hold=0;
  if(G.mode==='run'){snd.whoosh(1.6);snd.swell();G.flash=.35;ui.fly(save.flown<3);ui.toast(f.i===4?'SON UÇUŞ':'KANATLAR AÇIK',f.i===4?'Bulutun içine':'Boşluğun üstünden karşı sırta','');award('ATLAYIŞ',200,0,1);}}
 function endFly(){const f=P.fl;P.fl=null;P.air=false;P.y=path.H(P.s,P.x);P.vy=0;P.v=Math.max(P.v,16);P.slope=-.4;P.flip=P.spin=0;P.steer=0;P.lean=0;P.psi=P.phi=Math.atan(path.at(path.DX,P.s));P.bobV-=3.4;P.jb=0;P.hold=0;P.airT=0;P.inv=Math.max(P.inv,1);snd.land(.7);G.flash=.18;ui.fly(false,true);
  if(G.mode==='run'){const n=f.rings.filter(r=>r.got).length,all=n===f.rings.length;award('KONUŞ',400,0,2);save.flown=(save.flown||0)+1;if(!FROM)persist();if(all){award('BÜTÜN HALKALAR',1000,0,2);G.bells+=60;ui.bell(G.bells);ui.toast('BÜTÜN HALKALAR',n+' / '+n,'+60 '+tt('çan'));snd.perfect();}}
@@ -228,6 +228,7 @@ function startLeap(){const pa=path,f=pa.leap;P.lp={g:9,t:0,d:P.d,v:clamp(P.v+5,4
 function leapG(dt){const L=P.lp,T=leapT();L.t+=dt;P.v+=(L.v-P.v)*Math.min(1,dt*3);const th=Math.atan(path.at(path.DX,P.s)),k=Math.min(1,dt*4.5);P.phi+=(th+inp.st*.07-P.phi)*k;P.psi+=(th+inp.st*.16-P.psi)*k;L.d=clamp(L.d+inp.st*4.5*dt,-2.2,2.2);const x=path.at(path.X,P.s)+L.d/path.at(path.C,P.s);P.x+=(x-P.x)*Math.min(1,dt*4.5);if(T>.45){const y=path.H(path.leap.to,path.at(path.X,path.leap.to))-path.sink-.3;L.g=clamp(2*(P.vy*T-(y-P.y))/(T*T),-3,26);}return L.g;}
 function landBeast(){G.quake=1.2;snd.stomp(1);snd.moan(.6);G.flash=.35;G.hurt=Math.max(G.hurt,.2);award('DEVİN SIRTINA KONDUN',2500,0,2);ui.toast('DEVİN SIRTI','Uyandırmamaya çalış','');for(let i=0;i<34;i++)dust.emit(P.x+(Math.random()-.5)*3,P.y+.1,-P.s,(Math.random()-.5)*11,1+Math.random()*4,-P.v*.4+(Math.random()-.5)*6,.3+Math.random()*.4,1.8,1+Math.random()*.8,[.55,.46,.30],.5);}
 function predict(){if(P.lp)return Math.max(0,leapT());let y=P.y,v=P.vy,s=P.s,x=P.x,t=0;const g=12.2*Math.pow(.86,perk('glide'))*(has(7)?.92:1);while(t<4){t+=.06;v-=g*(v<0?1.08:.92)*.06;y+=v*.06;s+=Math.cos(P.phi)*P.v*.06;x=path.at(path.X,s)+(P.d||0);if(y<path.H(s,x))break;}return t;}
+const CHR=1.9,chJ=c=>(3.4+5.6*c)*(1+.3*perk('spring')); // şarjlı zıplama: dolma hızı (1/s), bırakıştaki hız
 const JH=4.2; // basış anındaki sıçrama hızı (m/s); basılı tutmak .27 sn boyunca yükseltir
 function sim(dt){
  if(P.fl){flySim(dt);return;}
@@ -272,18 +273,22 @@ function sim(dt){
    P.x-=sd*(2.5+Math.abs(vx)*.8)*dt;P.psi+=angd(thd-sd*.12,P.psi)*Math.min(1,dt*9);P.phi=P.psi;P.v-=P.v*.55*dt;G.scr=(G.scr||0)+dt;if(Math.random()<dt*50)dust.emit(P.x+sd*.5,P.y+.8,-P.s-.6,-sd*2,1+Math.random()*2,-P.v*.6,.12,.8,.5,[.8,.68,.52],.5);}}
  if(!P.air){
   // zıplama yükü
-  let hop=0;if(jp||P.jb>0){hop=JH*(1+.3*perk('spring'));P.jb=0;P.hold=.27;P.hopT=.24;}
+  // şarjlı zıplama (menüden açılır): basılıyken yüklenir, bırakınca zıplar
+  let hop=0,ch=0;if(save.charge){P.jb=0;if(!inp.jump)P.absd=false;if(inp.jump&&!P.absd){if(P.charge<1&&P.charge+dt*CHR>=1&&run)snd.click();P.charge=Math.min(1,P.charge+dt*CHR);}else if(!inp.jump&&(P.charge>0||jp)){ch=P.charge;P.charge=0;hop=chJ(ch);P.hopT=.24;}}
+  else if(jp||P.jb>0){hop=JH*(1+.3*perk('spring'));P.jb=0;P.hold=.27;P.hopT=.24;}
   const vy0=P.slope*P.v; // önceki eğimle kazanılmış düşey hız
   const T=.13,by=P.y+vy0*(dt+T)-.5*13*T*T,hh=pa.H(P.s+us*P.v*T,P.x+ux*P.v*T);
   const lip=pa.at(pa.kick,Math.max(0,P.s-1.2))>.6&&pa.at(pa.kick,P.s)<.4;
-  if(hop||by-hh>.24||lip){P.air=true;P.airT=0;P.abT=-9;P.jh=inp.jump;P.noAir=false;P.tk={flip:{held:(inp.down?1:0)-(inp.up?1:0)},spin:{held:(inp.sr?1:0)-(inp.sl?1:0)}};P.coy=!hop;P.vy=lip?Math.max(vy0,P.kickV||0):vy0;if(hop){let k=1;const near=pa.at(pa.kick,P.s)>.55||pa.at(pa.kick,Math.max(0,P.s-3))>.6;if(near){k=1.8;P.perfHop=true;}hop*=k;k=1;{const q=Math.max(2,P.v*.13);P.up=Math.max(ns*P.v,(pa.H(P.s+us*q,P.x+ux*q)-h)/q*P.v);P.vy=Math.max(P.vy,P.up)+hop;}snd.hop();G.stat.hop++;mission('hop');if(near&&run)lipAward();}
+  if(hop||by-hh>.24||lip){P.air=true;P.airT=0;P.abT=-9;P.jh=inp.jump;P.noAir=false;P.tk={flip:{held:(inp.down?1:0)-(inp.up?1:0)},spin:{held:(inp.sr?1:0)-(inp.sl?1:0)}};P.coy=!hop;P.vy=lip?Math.max(vy0,P.kickV||0):vy0;if(hop){let k=1;const near=pa.at(pa.kick,P.s)>.55||pa.at(pa.kick,Math.max(0,P.s-3))>.6;if(near){k=1.8-.55*ch;P.perfHop=true;}hop*=k;k=1;{const q=Math.max(2,P.v*.13);P.up=Math.max(ns*P.v,(pa.H(P.s+us*q,P.x+ux*q)-h)/q*P.v);P.vy=Math.max(P.vy,P.up)+hop;}snd.hop();G.stat.hop++;mission('hop');if(near&&run)lipAward();}
    {const ls=(pa.lineY(P.s+3)-pa.lineY(Math.max(0,P.s-3)))/Math.min(6,P.s+3);P.vy=Math.min(P.vy,ls*P.v+4.6+hop*1.05);if(hop)P.vy=Math.max(P.vy,P.up+JH*.95);for(const c of pa.canyons||[])if(c.s>P.s-4&&c.s<P.s+3)P.vy=Math.max(P.vy,ls*P.v+Math.min(9.5,6.2*(c.g+6)/P.v));P.kickV=0;P.pred=predict();}P.y=hop?h+.02:Math.max(P.y+P.vy*dt,h);P.flip=P.spin=P.flipV=P.spinV=0;P.flips=P.spins=0;P.y0=P.y;P.s0=P.s;P.x0=P.x;if(P.drift>.55){award('DRİFTLE UÇUŞ',120,10);}P.drift=0;}
   else{P.kickV=Math.max(ns*P.v,(P.kickV||0)*Math.exp(-dt*9));const dv=(ns-P.slope)*P.v;P.bobV-=clamp(dv,-6,6)*.55;P.slope+=(ns-P.slope)*Math.min(1,dt*30);P.y=h;}
  }
  if(P.air){
-  const fresh=P.airT===0;P.airT+=dt;P.hopT=Math.max(0,(P.hopT||0)-dt);if(jp){if(P.coy&&P.airT<.45){P.coy=false;{const kk=JH*(1+.3*perk('spring')),kl=pa.at(pa.kick,Math.max(0,P.s0-1.2))>.5&&P.airT<.32;const q=Math.max(2,P.v*.13),up=(pa.H(P.s+us*q,P.x+ux*q)-h)/q*P.v;P.vy=Math.max(P.vy+kk*(kl?1.7:1.15)+.6,Math.max(ns*P.v,up)+kk*1.1);}P.hold=.27;P.hopT=.24;snd.hop();G.stat.hop++;mission('hop');P.pred=P.airT+predict();if(run&&pa.at(pa.kick,Math.max(0,P.s0-1.2))>.5)lipAward();}else{P.abT=P.airT;P.jb=.22;P.hopT=.24;}}else P.jb=Math.max(0,(P.jb||0)-dt);
+  const fresh=P.airT===0;P.airT+=dt;P.hopT=Math.max(0,(P.hopT||0)-dt);
+  const cr=save.charge&&P.coy&&P.airT<.45&&P.charge>0;if(cr&&inp.jump)P.charge=Math.min(1,P.charge+dt*CHR);
+  if(save.charge?(cr&&!inp.jump||jp):jp){if(P.coy&&P.airT<.45&&(!save.charge||cr)){P.coy=false;{const kk=save.charge?chJ(P.charge)*(1-.2*P.charge):JH*(1+.3*perk('spring')),kl=pa.at(pa.kick,Math.max(0,P.s0-1.2))>.5&&P.airT<.32;const q=Math.max(2,P.v*.13),up=(pa.H(P.s+us*q,P.x+ux*q)-h)/q*P.v;P.vy=Math.max(P.vy+kk*(kl?1.7:1.15)+.6,Math.max(ns*P.v,up)+kk*1.1);}P.hold=save.charge?0:.27;P.charge=0;P.hopT=.24;snd.hop();G.stat.hop++;mission('hop');P.pred=P.airT+predict();if(run&&pa.at(pa.kick,Math.max(0,P.s0-1.2))>.5)lipAward();}else{P.abT=P.airT;P.jb=save.charge?0:.22;P.hopT=.24;}}else P.jb=Math.max(0,(P.jb||0)-dt);
   if(P.hold>0){if(inp.jump){P.vy+=11.5*(1+.3*perk('spring'))*dt;P.hold-=dt;if(P.hold<=0)P.pred=P.airT+predict();}else P.hold=0;}const gr=P.lp?leapG(dt):12.2*Math.pow(.86,perk('glide'))*(has(7)?.92:1)*(P.vy<0?1.08:.92);
-  if(!fresh){P.vy-=gr*dt;P.y+=P.vy*dt;}P.charge=0;
+  if(!fresh){P.vy-=gr*dt;P.y+=P.vy*dt;}if(!(save.charge&&inp.jump))P.charge=0;
   // havada numara: yalnız havadayken YENİ basılan tuş başlatır, hava yetmiyorsa başlamaz, başlayan kendiliğinden tamamlanır
   if(run){const want={flip:(inp.down?1:0)-(inp.up?1:0),spin:(inp.sr?1:0)-(inp.sl?1:0)};
    for(const ax of['flip','spin']){const w=want[ax],K=P.tk[ax];
@@ -444,6 +449,7 @@ function start(){snd.start();const s=terr;resetRun();if(!terr.chunks.get(0)||ter
 function press(c){if(c==='KeyL'&&G.mode!=='run'&&G.mode!=='load'&&!ui.revealing){lang();return;}if(c==='KeyM'){snd.music=save.music=!snd.music;persist();ui.pop(snd.music?'MÜZİK AÇIK':'MÜZİK KAPALI',0,0);return;}
  if(c==='Space'&&G.mode==='run')inp.jq=true;
  if(G.mode==='menu'&&(c==='Digit1'||c==='Digit2')){setMode(c==='Digit1'?'bike':'hybrid');return;}
+ if(G.mode==='menu'&&c==='KeyJ'){chg();return;}
  if(G.mode==='menu'&&(c==='Space'||c==='Enter')){start();return;}
  if(G.mode==='over'&&G.overT>.45&&(c==='Space'||c==='Enter'||c==='KeyR')){if(ui.revealing)return;start();return;}
  if(G.mode==='over'&&c==='KeyB')buy();
@@ -454,10 +460,11 @@ function press(c){if(c==='KeyL'&&G.mode!=='run'&&G.mode!=='load'&&!ui.revealing)
 function buy(){const it=SHOP[save.shop];if(!it||save.bells<it.c||ui.revealing)return;save.bells-=it.c;save.shop++;persist();snd.start();snd.reveal();ui.reveal(it,()=>ui.shop(view()),save.bells);}
 async function newMountain(){seed=Math.floor(Math.random()*1e9);ui.load(.3,'Yeni dağ yontuluyor');await nextFrame();await nextFrame();path=mkPath();terr.setPath(path);save.bestS=0;save.h.bestS=0;persist();resetRun();terr.loadAll(P.s);street.last=-1e9;G.mode='menu';ui.load(1,'');ui.menu(view());}
 async function setMode(m){if(m===save.mode||ui.revealing)return;save.mode=m;persist();ui.load(.4,'Yol değişiyor');await nextFrame();await nextFrame();path=mkPath();terr.setPath(path);resetRun();terr.loadAll(P.s);street.last=-1e9;G.mode='menu';ui.load(1,'');ui.menu(view());}
+function chg(){save.charge=!save.charge;persist();ui.menu(view());}
 function toMenu(){if(ui.revealing)return;resetRun();terr.loadAll(P.s);terr.dirty=true;street.last=-1e9;G.mode='menu';ui.hud(false);ui.menu(view());}
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)||e.ctrlKey&&['KeyS','KeyD'].includes(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;press(e.code);});
 addEventListener('keyup',e=>{keys[e.code]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(G.mode==='run'&&!Q.has('auto')){G.mode='pause';ui.pause(true);}});
-ui.on={mode:setMode,menu:toMenu,lang,start:()=>{full();press('Space');},buy,again:()=>{if(!ui.revealing){full();start();}},newm:newMountain,resume:()=>press('Escape'),music:()=>press('KeyM')};
+ui.on={chg,mode:setMode,menu:toMenu,lang,start:()=>{full();press('Space');},buy,again:()=>{if(!ui.revealing){full();start();}},newm:newMountain,resume:()=>press('Escape'),music:()=>press('KeyM')};
 // dokunmatik: solda parmağın değdiği yerde beliren çubuk, sağda zıpla ve atak
 if(DEV.touch)document.body.classList.add('touch');
 {const RD=52,T={},st={id:null,ox:0,oy:0},el=id=>document.getElementById(id),S=el('stick'),K=el('knob');

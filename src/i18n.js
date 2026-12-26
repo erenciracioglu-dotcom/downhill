@@ -1,5 +1,6 @@
 // Türkçe metin anahtardır; İngilizcesi bu sözlükten gelir.
 const EN={'English':'Türkçe',
+"Şarjlı zıplama":"Charge jump","Kapalı: bastığın an zıplarsın":"Off: you jump the moment you press","Açık: basılı tut, bırakınca zıpla":"On: hold, then release to jump","basılı tut, bırakınca zıpla. İnerken dokun: kusursuz iniş":"hold, release to jump. Tap on touchdown: perfect landing","Basılı tutunca güç toplarsın, bırakınca zıplarsın. Yere değerken dokun: kusursuz iniş":"Hold to build power, release to jump. Tap as you touch down: perfect landing","ZIPLA: basılı tut, bırakınca zıpla. Havada bir daha: takla":"JUMP: hold, release to jump. Again in the air: flip",
 "DEVE ÇARPTIN":"YOU HIT THE GIANT",
 "KUYRUK FİSKESİ":"TAIL FLICK","Bizi şehre fırlattı!":"It threw us at the city!",
 "ATLA":"JUMP","Aşağıda gördüğün bir dağ değil":"That is not a mountain down there","UÇURUM":"OFF THE CLIFF","DEVİN SIRTINA KONDUN":"LANDED ON THE GIANT'S BACK","DEVİN SIRTI":"THE GIANT'S BACK","Uyandırmamaya çalış":"Try not to wake it","O tepe az önce kıpırdadı mı?":"Did that hill just move?","Bu bir dağ değil. Bu bir dağ değil!":"That's not a hill. That's not a hill!","DEV":"THE GIANT","Seni gördü":"It has seen you","NEFES DALGASI":"BREATH WAVE",
